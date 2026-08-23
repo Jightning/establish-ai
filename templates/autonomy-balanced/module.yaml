@@ -1,0 +1,14 @@
+id: autonomy-balanced
+name: Balanced autonomy
+description: How much the assistant decides on its own.
+when: autonomy == "balanced"
+priority: 110
+effort: typical
+requires: [core]
+
+fragments:
+  - target: AGENTS.md
+    section: Autonomy
+    mode: replace
+    source: fragments/claude.md
+    order: 110

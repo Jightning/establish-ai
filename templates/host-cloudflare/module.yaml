@@ -1,0 +1,9 @@
+id: host-cloudflare
+name: cloudflare
+description: Enables the cloudflare plugin for projects using cloudflare.
+when: '("cloudflare" in hosting) and "claude" in assistants'
+priority: 730
+requires: [core]
+
+enables:
+  - cloudflare

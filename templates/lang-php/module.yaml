@@ -1,0 +1,9 @@
+id: lang-php
+name: php
+description: Enables the php-lsp plugin for projects using php.
+when: '("php" in languages) and "claude" in assistants'
+priority: 700
+requires: [core]
+
+enables:
+  - php-lsp

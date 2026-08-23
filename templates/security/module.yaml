@@ -1,0 +1,10 @@
+id: security
+name: Security
+description: Vulnerability scanning and warnings on generated code.
+when: '(auth >= 6 or infra >= 5) and "claude" in assistants'
+priority: 400
+requires: [core]
+
+enables:
+  - claude-security
+  - security-guidance

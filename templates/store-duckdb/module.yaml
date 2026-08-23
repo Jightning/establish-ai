@@ -1,0 +1,9 @@
+id: store-duckdb
+name: duckdb
+description: Enables the duckdb-skills plugin for projects using duckdb.
+when: '("duckdb" in datastores) and "claude" in assistants'
+priority: 720
+requires: [core]
+
+enables:
+  - duckdb-skills

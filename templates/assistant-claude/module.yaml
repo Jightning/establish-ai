@@ -1,0 +1,10 @@
+id: assistant-claude
+name: Claude Code
+description: Mirrors the instruction document to where Claude Code reads it.
+when: '"claude" in assistants'
+priority: 50
+requires: [core]
+
+mirror:
+  - source: AGENTS.md
+    target: .claude/CLAUDE.md

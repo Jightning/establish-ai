@@ -1,0 +1,11 @@
+id: infra
+name: Infra
+description: Kickoff prompts for the infra side of the project.
+when: infra >= 5
+priority: 340
+requires: [core]
+
+fragments:
+  - target: PROMPTS.md
+    source: fragments/prompts.md
+    order: 34

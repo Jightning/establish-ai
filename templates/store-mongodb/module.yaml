@@ -1,0 +1,9 @@
+id: store-mongodb
+name: mongodb
+description: Enables the mongodb plugin for projects using mongodb.
+when: '("mongodb" in datastores) and "claude" in assistants'
+priority: 720
+requires: [core]
+
+enables:
+  - mongodb

@@ -1,0 +1,4 @@
+- Propose before acting. Say what you intend to change and wait for me to agree.
+- One change at a time. Stop for review before starting the next.
+- Explain a fix before applying it across several files.
+- Don't add a dependency. Tell me which one and why.

@@ -1,0 +1,9 @@
+id: obs-grafana
+name: grafana
+description: Enables the grafana-mcp plugin for projects using grafana.
+when: '("grafana" in observability) and "claude" in assistants'
+priority: 740
+requires: [core]
+
+enables:
+  - grafana-mcp

@@ -1,0 +1,9 @@
+id: lang-lua
+name: lua
+description: Enables the lua-lsp plugin for projects using lua.
+when: '("lua" in languages) and "claude" in assistants'
+priority: 700
+requires: [core]
+
+enables:
+  - lua-lsp

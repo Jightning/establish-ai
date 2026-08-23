@@ -1,0 +1,10 @@
+id: assistant-windsurf
+name: Windsurf
+description: Mirrors the instruction document to where Windsurf reads it.
+when: '"windsurf" in assistants'
+priority: 50
+requires: [core]
+
+mirror:
+  - source: AGENTS.md
+    target: .windsurf/rules/project.md

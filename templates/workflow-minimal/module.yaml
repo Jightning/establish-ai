@@ -1,0 +1,12 @@
+id: workflow-minimal
+name: Minimal workflow
+description: No process plugins. The leanest context footprint.
+when: 'workflow == "minimal"'
+priority: 100
+effort: light
+requires: [core]
+
+fragments:
+  - target: PROMPTS.md
+    source: fragments/prompts.md
+    order: 20

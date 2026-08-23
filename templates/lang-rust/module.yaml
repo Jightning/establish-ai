@@ -1,0 +1,9 @@
+id: lang-rust
+name: rust
+description: Enables the rust-analyzer-lsp plugin for projects using rust.
+when: '("rust" in languages) and "claude" in assistants'
+priority: 700
+requires: [core]
+
+enables:
+  - rust-analyzer-lsp

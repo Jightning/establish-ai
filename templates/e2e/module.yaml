@@ -1,0 +1,9 @@
+id: e2e
+name: End-to-end testing
+description: Drives a real browser for end-to-end tests.
+when: '(e2e_tests) and "claude" in assistants'
+priority: 500
+requires: [core]
+
+enables:
+  - playwright

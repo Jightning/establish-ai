@@ -1,0 +1,9 @@
+id: documents
+name: Document generation
+description: Skills for producing Word, Excel, PowerPoint, and PDF files.
+when: 'documents and "claude" in assistants'
+priority: 520
+requires: [core]
+
+enables:
+  - document-skills

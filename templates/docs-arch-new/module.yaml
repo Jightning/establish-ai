@@ -1,0 +1,19 @@
+id: docs-arch-new
+name: Architecture to write
+description: Seeds docs/architecture.md and the prompts that produce it.
+when: not architecture_exists
+priority: 12
+requires: [core]
+
+render:
+  - source: docs/architecture.md.tmpl
+    target: docs/architecture.md
+
+fragments:
+  - target: AGENTS.md
+    section: Docs
+    source: fragments/claude.md
+    order: 12
+  - target: PROMPTS.md
+    source: fragments/prompts.md
+    order: 12

@@ -1,0 +1,10 @@
+id: assistant-cursor
+name: Cursor
+description: Mirrors the instruction document to where Cursor reads it.
+when: '"cursor" in assistants'
+priority: 50
+requires: [core]
+
+mirror:
+  - source: AGENTS.md
+    target: .cursor/rules/project.mdc

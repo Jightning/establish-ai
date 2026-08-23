@@ -1,0 +1,9 @@
+id: store-redis
+name: redis
+description: Enables the redis-development plugin for projects using redis.
+when: '("redis" in datastores) and "claude" in assistants'
+priority: 720
+requires: [core]
+
+enables:
+  - redis-development

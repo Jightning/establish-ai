@@ -1,0 +1,10 @@
+id: fw-claude-plugin
+name: claude-plugin
+description: Skills for building Claude Code plugins and authoring skills.
+when: '("claude-plugin" in frameworks) and "claude" in assistants'
+priority: 710
+requires: [core]
+
+enables:
+  - plugin-dev
+  - skill-creator

@@ -1,0 +1,9 @@
+id: obs-datadog
+name: datadog
+description: Enables the datadog plugin for projects using datadog.
+when: '("datadog" in observability) and "claude" in assistants'
+priority: 740
+requires: [core]
+
+enables:
+  - datadog

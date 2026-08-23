@@ -1,0 +1,46 @@
+# Architecture
+
+Implementation design for {{ .ProjectName }}. Read `idea.md` first for the product intent.
+
+**Seeded:** {{ .Date }} by establish-ai {{ .Version }}
+
+## Design rules
+
+List the two or three principles that should drive every structural decision below. When a later
+choice looks over-engineered or under-engineered, it should trace back to one of these.
+
+## Stack
+
+| Concern | Choice | Why |
+|---|---|---|
+| Language | | |
+| Storage | | |
+| Deployment | | |
+
+Fill this table in as choices are made, and keep the "why" column honest -- it's the part future
+readers actually need.
+
+## Core model
+
+Describe the small number of types or entities that carry the whole system, and how data flows between
+them. A short diagram or pseudocode block is usually clearer than prose here.
+
+## Package / module layout
+
+Describe how the codebase is organized and what belongs where. One sentence per package or top-level
+directory is enough as a starting point.
+
+## Testing
+
+Describe how each layer of the system is verified, and what "done" means for a change to it.
+
+## Modules applied at scaffold time
+
+establish-ai matched the following template modules for this project based on the ratings recorded in
+`.establish-ai.yaml`:
+{{ range .Modules }}
+- {{ . }}
+{{- end }}
+
+These informed which starter fragments, skills, and docs were written, but the architecture above is
+this project's own -- edit it as the real design takes shape.

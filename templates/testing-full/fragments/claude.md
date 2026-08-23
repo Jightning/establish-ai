@@ -1,0 +1,2 @@
+- Run tests, builds, and linters as needed, and iterate until they pass.
+- Report the final state, not every intermediate run.

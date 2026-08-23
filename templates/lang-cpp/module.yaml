@@ -1,0 +1,9 @@
+id: lang-cpp
+name: cpp
+description: Enables the clangd-lsp plugin for projects using cpp.
+when: '("cpp" in languages) and "claude" in assistants'
+priority: 700
+requires: [core]
+
+enables:
+  - clangd-lsp

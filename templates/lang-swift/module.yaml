@@ -1,0 +1,9 @@
+id: lang-swift
+name: swift
+description: Enables the swift-lsp plugin for projects using swift.
+when: '("swift" in languages) and "claude" in assistants'
+priority: 700
+requires: [core]
+
+enables:
+  - swift-lsp

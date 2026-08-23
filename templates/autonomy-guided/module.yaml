@@ -1,0 +1,14 @@
+id: autonomy-guided
+name: Guided autonomy
+description: How much the assistant decides on its own.
+when: autonomy == "guided"
+priority: 110
+effort: light
+requires: [core]
+
+fragments:
+  - target: AGENTS.md
+    section: Autonomy
+    mode: replace
+    source: fragments/claude.md
+    order: 110

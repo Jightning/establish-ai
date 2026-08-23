@@ -1,0 +1,11 @@
+id: backend
+name: Backend
+description: Kickoff prompts for the backend side of the project.
+when: backend >= 4
+priority: 310
+requires: [core]
+
+fragments:
+  - target: PROMPTS.md
+    source: fragments/prompts.md
+    order: 31

@@ -1,0 +1,14 @@
+id: testing-manual
+name: Manual testing
+description: Whether the assistant runs verification itself or hands it back.
+when: testing == "manual"
+priority: 120
+effort: light
+requires: [core]
+
+fragments:
+  - target: AGENTS.md
+    section: Testing
+    mode: replace
+    source: fragments/claude.md
+    order: 120

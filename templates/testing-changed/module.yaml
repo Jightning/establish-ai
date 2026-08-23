@@ -1,0 +1,14 @@
+id: testing-changed
+name: Changed only testing
+description: Whether the assistant runs verification itself or hands it back.
+when: testing == "changed"
+priority: 120
+effort: typical
+requires: [core]
+
+fragments:
+  - target: AGENTS.md
+    section: Testing
+    mode: replace
+    source: fragments/claude.md
+    order: 120

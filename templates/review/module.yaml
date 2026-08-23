@@ -1,0 +1,14 @@
+id: review
+name: Review
+description: Automated review and simplification passes over changed code.
+when: '(tooling >= 5) and "claude" in assistants'
+priority: 200
+requires: [core]
+
+enables:
+  - code-review
+  - code-simplifier
+  - pr-review-toolkit
+  - claude-md-management
+  - session-report
+  - hookify

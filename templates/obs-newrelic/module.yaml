@@ -1,0 +1,9 @@
+id: obs-newrelic
+name: newrelic
+description: Enables the newrelic plugin for projects using newrelic.
+when: '("newrelic" in observability) and "claude" in assistants'
+priority: 740
+requires: [core]
+
+enables:
+  - newrelic

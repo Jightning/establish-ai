@@ -1,0 +1,9 @@
+id: assistant-agents-md
+name: AGENTS.md
+description: Keeps the instruction document at AGENTS.md, which Codex and other AGENTS.md-aware tools read.
+when: '"agents-md" in assistants'
+priority: 50
+requires: [core]
+
+keep:
+  - AGENTS.md

@@ -1,0 +1,3 @@
+- Make the change, then say what you did and what you left alone.
+- Ask before adding a dependency or touching more than a few files.
+- If a fix turns out bigger than it looked, stop and say so.

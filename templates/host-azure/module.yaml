@@ -1,0 +1,9 @@
+id: host-azure
+name: azure
+description: Enables the azure plugin for projects using azure.
+when: '("azure" in hosting) and "claude" in assistants'
+priority: 730
+requires: [core]
+
+enables:
+  - azure

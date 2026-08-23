@@ -1,0 +1,13 @@
+id: claude-settings
+name: Claude Code settings
+description: Permissions and guardrails for Claude Code.
+when: '"claude" in assistants'
+priority: 60
+requires: [core, assistant-claude]
+
+settings:
+  permissions:
+    deny:
+      - Read(./.env)
+      - Read(./.env.*)
+      - Read(./secrets/**)

@@ -1,0 +1,9 @@
+id: host-netlify
+name: netlify
+description: Enables the netlify-skills plugin for projects using netlify.
+when: '("netlify" in hosting) and "claude" in assistants'
+priority: 730
+requires: [core]
+
+enables:
+  - netlify-skills

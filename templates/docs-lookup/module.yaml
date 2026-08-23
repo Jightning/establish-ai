@@ -1,0 +1,9 @@
+id: docs-lookup
+name: Live documentation
+description: Fetches current library documentation instead of relying on recall.
+when: '(docs_lookup) and "claude" in assistants'
+priority: 500
+requires: [core]
+
+enables:
+  - context7

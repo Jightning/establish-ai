@@ -1,0 +1,9 @@
+id: lang-csharp
+name: csharp
+description: Enables the csharp-lsp plugin for projects using csharp.
+when: '("csharp" in languages) and "claude" in assistants'
+priority: 700
+requires: [core]
+
+enables:
+  - csharp-lsp

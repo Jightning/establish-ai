@@ -1,0 +1,42 @@
+# Idea
+
+**Project:** {{ .ProjectName }}
+**Seeded:** {{ .Date }} by establish-ai {{ .Version }}
+
+## The problem
+
+Describe the problem this project solves and who has it. One or two paragraphs -- specific enough that
+a stranger could tell whether they have this problem too.
+
+## The shape of the solution
+
+Describe the approach at a level someone could sketch on a whiteboard. What are the moving pieces, and
+how do they fit together?
+
+## Example use
+
+Walk through one concrete scenario end to end: who does what, in what order, and what they see. A real
+example beats an abstract description every time.
+
+## Constraints
+
+List anything that shapes the solution but isn't itself the solution: budget, timeline, must run
+offline, must integrate with an existing system, and so on.
+
+## Non-goals
+
+List what this project deliberately does not do, at least for now. Naming the non-goals keeps scope
+from creeping back in later.
+
+## Starting ratings
+
+This project was scaffolded with the following axis ratings, which selected these template modules:
+{{ range .Modules }}
+- {{ . }}
+{{- end }}
+
+| Axis | Rating |
+|---|---|
+{{- range $axis, $value := .Ratings }}
+| {{ $axis }} | {{ $value }} |
+{{- end }}

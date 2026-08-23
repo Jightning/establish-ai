@@ -1,0 +1,14 @@
+id: testing-full
+name: Full testing
+description: Whether the assistant runs verification itself or hands it back.
+when: testing == "full"
+priority: 120
+effort: heavy
+requires: [core]
+
+fragments:
+  - target: AGENTS.md
+    section: Testing
+    mode: replace
+    source: fragments/claude.md
+    order: 120

@@ -1,0 +1,9 @@
+id: fw-laravel
+name: laravel
+description: Enables the laravel-boost plugin for projects using laravel.
+when: '("laravel" in frameworks) and "claude" in assistants'
+priority: 710
+requires: [core]
+
+enables:
+  - laravel-boost

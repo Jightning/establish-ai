@@ -1,0 +1,9 @@
+id: store-clickhouse
+name: clickhouse
+description: Enables the clickhouse-best-practices plugin for projects using clickhouse.
+when: '("clickhouse" in datastores) and "claude" in assistants'
+priority: 720
+requires: [core]
+
+enables:
+  - clickhouse-best-practices

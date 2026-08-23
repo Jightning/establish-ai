@@ -1,0 +1,18 @@
+id: docs-decisions
+name: Decisions log
+description: Seeds docs/decisions.md and the prompt that turns the docs into a plan.
+priority: 14
+requires: [core]
+
+render:
+  - source: docs/decisions.md.tmpl
+    target: docs/decisions.md
+
+fragments:
+  - target: AGENTS.md
+    section: Docs
+    source: fragments/claude.md
+    order: 14
+  - target: PROMPTS.md
+    source: fragments/prompts.md
+    order: 14

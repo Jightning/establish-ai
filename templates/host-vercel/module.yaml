@@ -1,0 +1,9 @@
+id: host-vercel
+name: vercel
+description: Enables the vercel plugin for projects using vercel.
+when: '("vercel" in hosting) and "claude" in assistants'
+priority: 730
+requires: [core]
+
+enables:
+  - vercel

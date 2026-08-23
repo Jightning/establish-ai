@@ -1,0 +1,19 @@
+id: docs-idea-new
+name: Idea to write
+description: Seeds docs/idea.md and the prompts that fill it in.
+when: not idea_exists
+priority: 10
+requires: [core]
+
+render:
+  - source: docs/idea.md.tmpl
+    target: docs/idea.md
+
+fragments:
+  - target: AGENTS.md
+    section: Docs
+    source: fragments/claude.md
+    order: 10
+  - target: PROMPTS.md
+    source: fragments/prompts.md
+    order: 10

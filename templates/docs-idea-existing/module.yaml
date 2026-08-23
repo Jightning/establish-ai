@@ -1,0 +1,15 @@
+id: docs-idea-existing
+name: Idea already written
+description: Starts from the idea that is already on disk.
+when: idea_exists
+priority: 10
+requires: [core]
+
+fragments:
+  - target: AGENTS.md
+    section: Docs
+    source: fragments/claude.md
+    order: 10
+  - target: PROMPTS.md
+    source: fragments/prompts.md
+    order: 10

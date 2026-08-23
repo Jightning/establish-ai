@@ -1,0 +1,9 @@
+id: lang-java
+name: java
+description: Enables the jdtls-lsp plugin for projects using java.
+when: '("java" in languages) and "claude" in assistants'
+priority: 700
+requires: [core]
+
+enables:
+  - jdtls-lsp

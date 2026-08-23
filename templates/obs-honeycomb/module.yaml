@@ -1,0 +1,9 @@
+id: obs-honeycomb
+name: honeycomb
+description: Enables the honeycomb plugin for projects using honeycomb.
+when: '("honeycomb" in observability) and "claude" in assistants'
+priority: 740
+requires: [core]
+
+enables:
+  - honeycomb

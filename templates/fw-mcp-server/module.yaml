@@ -1,0 +1,9 @@
+id: fw-mcp-server
+name: mcp-server
+description: Skills for designing and building MCP servers.
+when: '("mcp-server" in frameworks) and "claude" in assistants'
+priority: 710
+requires: [core]
+
+enables:
+  - mcp-server-dev

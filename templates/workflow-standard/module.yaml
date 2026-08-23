@@ -1,0 +1,11 @@
+id: workflow-standard
+name: Standard workflow
+description: Feature development and commit workflows, without a large process framework.
+when: '(workflow == "standard") and "claude" in assistants'
+priority: 100
+effort: typical
+requires: [core]
+
+enables:
+  - feature-dev
+  - commit-commands

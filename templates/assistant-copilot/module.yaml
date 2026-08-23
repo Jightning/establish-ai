@@ -1,0 +1,10 @@
+id: assistant-copilot
+name: GitHub Copilot
+description: Mirrors the instruction document to where GitHub Copilot reads it.
+when: '"copilot" in assistants'
+priority: 50
+requires: [core]
+
+mirror:
+  - source: AGENTS.md
+    target: .github/copilot-instructions.md

@@ -1,0 +1,9 @@
+id: host-terraform
+name: terraform
+description: Enables the terraform plugin for projects using terraform.
+when: '("terraform" in hosting) and "claude" in assistants'
+priority: 730
+requires: [core]
+
+enables:
+  - terraform

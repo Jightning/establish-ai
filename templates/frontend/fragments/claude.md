@@ -1,0 +1,2 @@
+- Decide the visual direction before building a screen, not after.
+- Build with real content and real edge cases: empty, long, and error states.

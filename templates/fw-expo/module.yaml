@@ -1,0 +1,9 @@
+id: fw-expo
+name: expo
+description: Enables the expo plugin for projects using expo.
+when: '("expo" in frameworks) and "claude" in assistants'
+priority: 710
+requires: [core]
+
+enables:
+  - expo

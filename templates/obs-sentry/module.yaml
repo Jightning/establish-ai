@@ -1,0 +1,9 @@
+id: obs-sentry
+name: sentry
+description: Enables the sentry plugin for projects using sentry.
+when: '("sentry" in observability) and "claude" in assistants'
+priority: 740
+requires: [core]
+
+enables:
+  - sentry

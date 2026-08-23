@@ -1,0 +1,9 @@
+id: fw-claude-api
+name: claude-api
+description: Reference for building on the Claude API.
+when: '"claude-api" in frameworks and "claude" in assistants'
+priority: 710
+requires: [core]
+
+enables:
+  - claude-api

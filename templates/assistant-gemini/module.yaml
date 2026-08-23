@@ -1,0 +1,10 @@
+id: assistant-gemini
+name: Gemini CLI
+description: Mirrors the instruction document to where Gemini CLI reads it.
+when: '"gemini" in assistants'
+priority: 50
+requires: [core]
+
+mirror:
+  - source: AGENTS.md
+    target: GEMINI.md

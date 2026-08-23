@@ -1,0 +1,9 @@
+id: store-convex
+name: convex
+description: Enables the convex plugin for projects using convex.
+when: '("convex" in datastores) and "claude" in assistants'
+priority: 720
+requires: [core]
+
+enables:
+  - convex

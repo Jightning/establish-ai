@@ -1,0 +1,9 @@
+id: host-railway
+name: railway
+description: Enables the railway plugin for projects using railway.
+when: '("railway" in hosting) and "claude" in assistants'
+priority: 730
+requires: [core]
+
+enables:
+  - railway

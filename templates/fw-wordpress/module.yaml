@@ -1,0 +1,9 @@
+id: fw-wordpress
+name: wordpress
+description: Enables the build-with-wordpress plugin for projects using wordpress.
+when: '("wordpress" in frameworks) and "claude" in assistants'
+priority: 710
+requires: [core]
+
+enables:
+  - build-with-wordpress

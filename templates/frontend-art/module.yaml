@@ -1,0 +1,9 @@
+id: frontend-art
+name: Art-directed frontend
+description: Adds a deep design library with palettes, font pairings, and per-stack guidance.
+when: '(frontend >= 9) and "claude" in assistants'
+priority: 305
+requires: [core, frontend]
+
+enables:
+  - ui-ux-pro-max

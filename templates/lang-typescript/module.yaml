@@ -1,0 +1,9 @@
+id: lang-typescript
+name: typescript
+description: Enables the typescript-lsp plugin for projects using typescript.
+when: '("typescript" in languages) and "claude" in assistants'
+priority: 700
+requires: [core]
+
+enables:
+  - typescript-lsp

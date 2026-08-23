@@ -1,0 +1,9 @@
+id: fw-react
+name: react
+description: Enables the modern-web-guidance plugin for projects using react.
+when: '("react" in frameworks) and "claude" in assistants'
+priority: 710
+requires: [core]
+
+enables:
+  - modern-web-guidance

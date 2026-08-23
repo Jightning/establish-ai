@@ -1,0 +1,17 @@
+id: core
+name: Core
+description: "The always-on backbone: the instruction document, kickoff prompts, and repo defaults."
+priority: 0
+
+copy:
+  - source: gitignore
+    target: .gitignore
+
+render:
+  - source: AGENTS.md.tmpl
+    target: AGENTS.md
+
+fragments:
+  - target: PROMPTS.md
+    source: fragments/prompt-base.md
+    order: 0

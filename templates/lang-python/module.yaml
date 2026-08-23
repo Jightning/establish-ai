@@ -1,0 +1,9 @@
+id: lang-python
+name: python
+description: Enables the pyright-lsp plugin for projects using python.
+when: '("python" in languages) and "claude" in assistants'
+priority: 700
+requires: [core]
+
+enables:
+  - pyright-lsp

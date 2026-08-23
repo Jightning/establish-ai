@@ -1,0 +1,11 @@
+id: auth
+name: Auth
+description: Kickoff prompts for the auth side of the project.
+when: auth >= 4
+priority: 320
+requires: [core]
+
+fragments:
+  - target: PROMPTS.md
+    source: fragments/prompts.md
+    order: 32

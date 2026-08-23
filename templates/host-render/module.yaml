@@ -1,0 +1,9 @@
+id: host-render
+name: render
+description: Enables the render plugin for projects using render.
+when: '("render" in hosting) and "claude" in assistants'
+priority: 730
+requires: [core]
+
+enables:
+  - render

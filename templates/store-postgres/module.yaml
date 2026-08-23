@@ -1,0 +1,9 @@
+id: store-postgres
+name: postgres
+description: Enables the prisma plugin for projects using postgres.
+when: '("postgres" in datastores) and "claude" in assistants'
+priority: 720
+requires: [core]
+
+enables:
+  - prisma

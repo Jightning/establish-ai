@@ -1,0 +1,192 @@
+version: 1
+choices:
+  - id: idea_exists
+    label: Idea written
+    help: >-
+      Turn this on when docs/idea.md already says what this project is for. The prompts then start
+      by reading it instead of asking you to write it, and no stub is seeded. Detected
+      automatically when the file is present and not empty.
+    type: bool
+    default: false
+    detect:
+      any_file_exists:
+        - docs/idea.md
+
+  - id: architecture_exists
+    label: Architecture written
+    help: >-
+      Set independently of the idea, because knowing what you are building does not mean you have
+      decided how. Detected automatically when docs/architecture.md is present and not empty.
+    type: bool
+    default: false
+    detect:
+      any_file_exists:
+        - docs/architecture.md
+
+  - id: workflow
+    label: Workflow
+    help: How much process guidance to install. Each option costs context on every request.
+    type: enum
+    default: standard
+    values:
+      - id: minimal
+        label: Minimal
+        help: No process plugins. The smallest possible context footprint, and one prompt reminding the assistant to agree an approach before writing code.
+      - id: standard
+        label: Standard
+        help: Feature development and git commit workflows. A middle ground that adds structure without a large framework.
+      - id: superpowers
+        label: Superpowers
+        help: Full discipline, brainstorming through TDD to verification. The most capable option and the most expensive, around 1,200 tokens of context on every request.
+
+  - id: assistants
+    label: Assistants
+    help: >-
+      Which coding assistants this project is set up for. They read the same instructions from
+      different filenames, so the document is written once and mirrored to each location.
+      AGENTS.md is always written and is what Codex and other AGENTS.md-aware tools read, so
+      those need nothing selected here. Plugins, skills, and permissions are a Claude Code
+      mechanism and only apply when Claude is selected.
+    type: multi
+    default: [claude]
+    values:
+      - id: agents-md
+        label: AGENTS.md
+        help: Keeps the document at AGENTS.md, which Codex and other AGENTS.md-aware tools read. Written on its own when no assistant is picked.
+      - id: claude
+        label: Claude Code
+        help: Writes .claude/CLAUDE.md, and unlocks plugins, skills, and permission settings.
+      - id: cursor
+        label: Cursor
+        help: Mirrors to .cursor/rules/project.mdc.
+      - id: copilot
+        label: GitHub Copilot
+        help: Mirrors to .github/copilot-instructions.md.
+      - id: gemini
+        label: Gemini CLI
+        help: Mirrors to GEMINI.md.
+      - id: windsurf
+        label: Windsurf
+        help: Mirrors to .windsurf/rules/project.md.
+
+  - id: autonomy
+    label: Autonomy
+    help: >-
+      How much the assistant decides on its own before checking with you. This changes how far it
+      goes between check-ins, not how carefully it works.
+    type: enum
+    default: balanced
+    values:
+      - id: guided
+        label: Guided
+        help: Proposes before acting and stops after each change. Slowest, and the least likely to go somewhere you did not intend.
+      - id: balanced
+        label: Balanced
+        help: Makes the change, then reports. Asks before adding a dependency or touching more than a few files.
+      - id: autonomous
+        label: Autonomous
+        help: Carries work to a finished state without checking in on routine decisions, and uses subagents for independent work.
+
+  - id: testing
+    label: Testing
+    help: >-
+      Whether the assistant runs verification itself or hands it back to you. Running less does not
+      mean verifying less: at Manual it still tells you exactly what to run and what a correct
+      result looks like.
+    type: enum
+    default: changed
+    values:
+      - id: manual
+        label: Manual
+        help: Runs nothing. Tells you the command and the expected result, so nothing executes that you did not start.
+      - id: changed
+        label: Changed only
+        help: Runs the tests covering what it changed, and says what it did not verify. Avoids long full-suite runs.
+      - id: full
+        label: Full
+        help: Runs tests, builds, and linters as needed and iterates until they pass. The most thorough and the most machine time.
+
+  - id: docs_lookup
+    label: Doc lookup
+    help: >-
+      Adds an MCP server that fetches current library documentation instead of relying on the
+      model's recall. Valuable for fast-moving libraries. Costs context and needs a network.
+    type: bool
+    default: false
+
+  - id: documents
+    label: Document generation
+    help: >-
+      Adds skills for producing Word, Excel, PowerPoint, and PDF files. Worth it when the project
+      generates real documents, and dead weight when it does not.
+    type: bool
+    default: false
+
+  - id: e2e_tests
+    label: Browser tests
+    help: >-
+      Adds a server that drives a real browser, so the assistant can click through the app and
+      write end-to-end tests. Only useful once there are screens to test.
+    type: bool
+    default: false
+
+  - id: languages
+    label: Languages
+    help: Adds a language server for each language, giving accurate go-to-definition and types.
+    type: multi
+    group: advanced
+    default: []
+    values: [typescript, python, go, rust, java, kotlin, csharp, ruby, php, swift, cpp, lua]
+
+  - id: frameworks
+    label: Frameworks
+    help: Adds framework-specific guidance and tooling.
+    type: multi
+    group: advanced
+    default: []
+    values:
+      - id: react
+        label: react
+        help: Adds current web platform guidance from the Google Chrome team.
+      - id: expo
+        label: expo
+        help: Adds Expo and React Native build, deploy, and debug skills.
+      - id: laravel
+        label: laravel
+        help: Adds Laravel application skills.
+      - id: wordpress
+        label: wordpress
+        help: Adds theme, plugin, and commerce skills for WordPress.
+      - id: mcp-server
+        label: mcp-server
+        help: For projects that are themselves an MCP server. Adds skills for designing tools, resources, and transports.
+      - id: claude-plugin
+        label: claude-plugin
+        help: For projects that are themselves a Claude Code plugin. Adds plugin structure and skill authoring guidance.
+      - id: claude-api
+        label: claude-api
+        help: For projects that call the Claude API. Adds current model ids, pricing, tool use, streaming, and caching reference.
+
+  - id: datastores
+    label: Data stores
+    help: Adds schema, query, and migration tooling for each store.
+    type: multi
+    group: platform
+    default: []
+    values: [postgres, mongodb, redis, convex, clickhouse, duckdb]
+
+  - id: hosting
+    label: Hosting
+    help: Adds deployment and platform tooling for each target.
+    type: multi
+    group: platform
+    default: []
+    values: [vercel, netlify, cloudflare, railway, render, aws, azure, terraform]
+
+  - id: observability
+    label: Observability
+    help: Adds error tracking and analytics tooling.
+    type: multi
+    group: platform
+    default: []
+    values: [sentry, datadog, posthog, grafana, honeycomb, newrelic]

@@ -1,0 +1,9 @@
+id: obs-posthog
+name: posthog
+description: Enables the posthog plugin for projects using posthog.
+when: '("posthog" in observability) and "claude" in assistants'
+priority: 740
+requires: [core]
+
+enables:
+  - posthog

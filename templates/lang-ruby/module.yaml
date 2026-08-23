@@ -1,0 +1,9 @@
+id: lang-ruby
+name: ruby
+description: Enables the ruby-lsp plugin for projects using ruby.
+when: '("ruby" in languages) and "claude" in assistants'
+priority: 700
+requires: [core]
+
+enables:
+  - ruby-lsp

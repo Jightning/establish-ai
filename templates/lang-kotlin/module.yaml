@@ -1,0 +1,9 @@
+id: lang-kotlin
+name: kotlin
+description: Enables the kotlin-lsp plugin for projects using kotlin.
+when: '("kotlin" in languages) and "claude" in assistants'
+priority: 700
+requires: [core]
+
+enables:
+  - kotlin-lsp

@@ -1,0 +1,9 @@
+id: lang-go
+name: go
+description: Enables the gopls-lsp plugin for projects using go.
+when: '("go" in languages) and "claude" in assistants'
+priority: 700
+requires: [core]
+
+enables:
+  - gopls-lsp

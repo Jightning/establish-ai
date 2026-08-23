@@ -1,0 +1,9 @@
+id: host-aws
+name: aws
+description: Enables the aws-core plugin for projects using aws.
+when: '("aws" in hosting) and "claude" in assistants'
+priority: 730
+requires: [core]
+
+enables:
+  - aws-core
