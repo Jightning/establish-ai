@@ -1,2 +1,1 @@
-- Run the repository's relevant checks. For high-risk or cross-cutting changes, verify the affected integration or real entry point in an authorized environment.
-- Report missing checks and external acceptance separately from observed results.
+- Run the relevant project checks. For risky changes, exercise the affected entry point or integration.

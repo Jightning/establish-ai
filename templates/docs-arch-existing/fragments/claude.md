@@ -1,1 +1,1 @@
-- `docs/architecture.md` is written. Read it before changing structure, and update it in the same change.
+- Consult `docs/architecture.md` for system boundaries.

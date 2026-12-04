@@ -1,1 +1,2 @@
-- `docs/decisions.md` is the running log of why. Add a line there rather than only in a commit message.
+- Record durable decisions in `docs/decisions.md`.
+- For multi-session work, update the existing issue or plan.

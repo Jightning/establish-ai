@@ -1,1 +1,1 @@
-- `docs/idea.md` is written. Read it before changing behavior, and fix it in the same change when it turns out wrong.
+- Consult `docs/idea.md` for product intent.

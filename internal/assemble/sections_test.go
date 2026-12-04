@@ -66,6 +66,39 @@ func TestUnknownSectionIsAnError(t *testing.T) {
 	}
 }
 
+func TestOptionalSectionsKeepCustomContentAndDropEmptySlots(t *testing.T) {
+	base := []byte("# Project\n\n## Commands\n<!-- omit-if-empty -->\n\n## Code\n<!-- omit-if-empty -->\n\n## Scope\n- Stay in scope.\n")
+	got, err := Compose(base, []Fragment{{Origin: "custom", Section: "Commands", Content: []byte("- Verify with `make check`.")}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "# Project\n\n## Commands\n- Verify with `make check`.\n\n## Scope\n- Stay in scope.\n"
+	if string(got) != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestInlineSectionCanBeReplacedWithoutAddingAHeading(t *testing.T) {
+	base := []byte("## Scope\n- Stay in scope.\n\n## Autonomy\n<!-- inline-section -->\n- Old approval rule.\n\n## Testing\n- Run checks.\n")
+	got, err := Compose(base, []Fragment{{Origin: "custom", Section: "Autonomy", Replace: true, Content: []byte("- Use the team's approval rule.")}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"Stay in scope.", "Use the team's approval rule.", "## Testing"} {
+		if !strings.Contains(string(got), want) {
+			t.Errorf("missing %q in %q", want, got)
+		}
+	}
+	if !strings.Contains(string(got), "- Stay in scope.\n- Use the team's approval rule.\n\n## Testing") {
+		t.Errorf("inline approval should join the preceding bullets without changing section spacing: %q", got)
+	}
+	for _, unwanted := range []string{"## Autonomy", "<!--", "Old approval rule."} {
+		if strings.Contains(string(got), unwanted) {
+			t.Errorf("unexpected %q in %q", unwanted, got)
+		}
+	}
+}
+
 // Section order comes from the base document, so changing module priorities
 // cannot reorder the finished file.
 func TestSectionOrderFollowsTheBase(t *testing.T) {

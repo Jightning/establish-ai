@@ -1,1 +1,0 @@
-- `docs/idea.md` is still a stub. It needs writing before there is much to build from.

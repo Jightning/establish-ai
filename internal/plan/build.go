@@ -96,7 +96,11 @@ func Build(target string, mods []module.Module, ctx render.Context, plugins Plug
 		if err := checkContextBudget(a); err != nil {
 			return Plan{}, err
 		}
-		p.ContextTokens += contextFileTokens(a)
+		tokens, err := contextFileTokens(a, ctx)
+		if err != nil {
+			return Plan{}, err
+		}
+		p.ContextTokens += tokens
 	}
 	dropMirroredOriginal(&p, mods, module.ContextFileTarget)
 

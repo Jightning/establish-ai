@@ -7,6 +7,7 @@ import (
 	"path"
 
 	"github.com/jightning/establish-ai/internal/module"
+	"github.com/jightning/establish-ai/internal/render"
 )
 
 // Plugin skill metadata is counted by the manifest. This covers files installed
@@ -31,7 +32,7 @@ func copiedSkillTokens(actions []Action) int {
 	return chars / 4
 }
 
-// checkContextBudget refuses a selection whose CLAUDE.md would be too long.
+// checkContextBudget refuses a selection whose instruction sources exceed the line limit.
 //
 // The per-module cap is checked at registry load, but modules are individually
 // small and collectively unbounded, so the total is only knowable once a
@@ -71,32 +72,15 @@ func lineCount(root fs.FS, path string) int {
 	return bytes.Count(trimmed, []byte("\n")) + 1
 }
 
-// contextFileTokens is roughly what the instruction document adds to every
-// request.
-//
-// It is counted because the document is injected on every message exactly like
-// a skill description is. Leaving it out made the settings that only change its
-// wording, such as autonomy and testing, look free when they are not.
-func contextFileTokens(a Action) int {
-	src, ok := a.Source.(AssembledSource)
-	if !ok {
-		return 0
+// Estimate the emitted policy rather than counting source markers and sections
+// that rendering removes.
+func contextFileTokens(a Action, ctx render.Context) (int, error) {
+	if a.Source == nil {
+		return 0, nil
 	}
-
-	chars := 0
-	if base, ok := src.Base.(TemplateSource); ok {
-		chars += charCount(base.FS, base.Path)
-	}
-	for _, part := range src.Parts {
-		chars += charCount(part.FS, part.Path)
-	}
-	return chars / 4
-}
-
-func charCount(root fs.FS, path string) int {
-	data, err := fs.ReadFile(root, path)
+	data, err := a.Source.Content(ctx)
 	if err != nil {
-		return 0
+		return 0, fmt.Errorf("estimating context for %s: %w", a.Path, err)
 	}
-	return len(bytes.TrimRight(data, " \t\r\n"))
+	return len(data) / 4, nil
 }

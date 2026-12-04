@@ -9,8 +9,3 @@ enables:
   - frontend-design
   - playground
 
-fragments:
-  - target: AGENTS.md
-    source: fragments/claude.md
-    section: Code
-    order: 300

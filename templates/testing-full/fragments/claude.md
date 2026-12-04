@@ -1,2 +1,1 @@
-- Run the relevant checks first, then the repository's broader test, build, and lint checks for affected components. Include integration checks for high-risk changes.
-- Verify after the final fix. Report missing checks and external acceptance separately from observed results.
+- Run relevant checks, then broader test, build, and lint checks for affected components. Exercise the affected integration for risky changes.

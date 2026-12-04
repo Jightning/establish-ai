@@ -1,2 +1,1 @@
-- Investigate first. Ask the owner to approve the approach and acceptance checks before substantial implementation.
-- Handle routine follow-through inside that agreement, including fixing and rerunning local checks.
+- Get approval for the approach and acceptance checks before substantial changes. Reopen the decision if the agreed outcome or risk changes.

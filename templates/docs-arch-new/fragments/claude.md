@@ -1,1 +1,0 @@
-- `docs/architecture.md` is still a stub. Decide structure there before spreading it through the code.

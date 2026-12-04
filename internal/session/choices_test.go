@@ -72,16 +72,20 @@ func TestIdeaAndArchitectureAreIndependent(t *testing.T) {
 
 }
 
-// The instruction file has to say which documents are real and which are stubs,
-// or it points the assistant at an empty file as though it were authoritative.
+// Existing docs get task-specific pointers. The seeded stubs carry no project
+// facts for the agent to load.
 func TestDocsSectionReflectsWhatExists(t *testing.T) {
 	mixed := instructions(t, scaffold(t, nil, choice.Selections{"idea_exists": true}))
 
-	if !strings.Contains(mixed, "`docs/idea.md` is written") {
-		t.Error("a written idea should be described as written")
+	if !strings.Contains(mixed, "`docs/idea.md` for product intent") {
+		t.Error("the agent should know when to consult the written idea")
 	}
-	if !strings.Contains(mixed, "`docs/architecture.md` is still a stub") {
-		t.Error("an unwritten architecture should be described as a stub")
+	if strings.Contains(mixed, "docs/architecture.md") {
+		t.Error("an unwritten architecture does not belong in the policy")
+	}
+	written := instructions(t, scaffold(t, nil, choice.Selections{"architecture_exists": true}))
+	if !strings.Contains(written, "`docs/architecture.md` for system boundaries") || strings.Contains(written, "docs/idea.md") {
+		t.Error("only the written architecture should be referenced")
 	}
 }
 
@@ -213,8 +217,8 @@ func TestIdeaExistsIsDetectedFromTheTarget(t *testing.T) {
 func TestAutonomyAndTestingAreIndependent(t *testing.T) {
 	cautious := instructions(t, scaffold(t, axis.Ratings{}, choice.Selections{
 		"autonomy": "guided", "testing": "manual"}))
-	if !strings.Contains(cautious, "approve the approach") {
-		t.Error("guided autonomy did not replace the Autonomy section")
+	if !strings.Contains(cautious, "approval for the approach") || strings.Contains(cautious, "Decide routine implementation") {
+		t.Error("guided mode should ask for plan approval without the default approval rule")
 	}
 	if !strings.Contains(cautious, "Don't run tests") {
 		t.Error("manual testing did not replace the Testing section")
@@ -223,7 +227,7 @@ func TestAutonomyAndTestingAreIndependent(t *testing.T) {
 	// The combination the split exists for: decides freely, but runs nothing.
 	mixed := instructions(t, scaffold(t, axis.Ratings{}, choice.Selections{
 		"autonomy": "autonomous", "testing": "manual"}))
-	if !strings.Contains(mixed, "Make reversible implementation choices") || strings.Contains(mixed, "Delegate implementation choices") {
+	if !strings.Contains(mixed, "Decide routine implementation") || strings.Contains(mixed, "approval for the approach") {
 		t.Error("old Autonomous profiles should now use the default approval behavior")
 	}
 	if !strings.Contains(mixed, "Don't run tests") {
@@ -233,10 +237,71 @@ func TestAutonomyAndTestingAreIndependent(t *testing.T) {
 
 func TestBalancedWorkflowPreservesOwnerDecisions(t *testing.T) {
 	out := instructions(t, scaffold(t, nil, choice.Selections{}))
-	for _, required := range []string{"public behavior", "Ask the owner to choose", "approved scope", "new authority", "what verified it"} {
+	for _, required := range []string{"public behavior", "Ask the owner to choose", "within scope", "explicit approval", "checks run", "material gaps", "existing issue or plan"} {
 		if !strings.Contains(out, required) {
 			t.Errorf("default policy is missing %q", required)
 		}
+	}
+}
+
+func TestOwnerHandoffsAreGroundedAndActionable(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		choices choice.Selections
+	}{
+		{"standard", nil},
+		{"guided without design interview", choice.Selections{"autonomy": "guided", "workflow": "minimal", "assistants": []string{"agents-md"}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			policy := instructions(t, scaffold(t, nil, tc.choices))
+			for _, want := range []string{
+				"diagnosis, fixes, and reruns within scope",
+				"Continue independent work",
+				"Check evidence before asking",
+				"Briefly explain the goal, current behavior, and user-visible tradeoffs",
+				"recommendation and material uncertainty",
+				"only the question in the ask tool",
+				"Hand back only work that requires the owner",
+				"exact step",
+				"what it unlocks",
+			} {
+				if !strings.Contains(policy, want) {
+					t.Errorf("policy is missing %q", want)
+				}
+			}
+		})
+	}
+}
+
+func TestDefaultPolicyKeepsOnlyActionableInstructions(t *testing.T) {
+	out := instructions(t, scaffold(t, nil, nil))
+	if words := len(strings.Fields(out)); words > 145 {
+		t.Errorf("default policy is %d words, want at most 145", words)
+	}
+	for _, redundant := range []string{"## Autonomy", "## Commands", "## Code", "<!--", "WORKFLOW.md", "docs/idea.md", "docs/architecture.md"} {
+		if strings.Contains(out, redundant) {
+			t.Errorf("default policy contains %q", redundant)
+		}
+	}
+	full := instructions(t, scaffold(t, axis.Ratings{"frontend": 6}, choice.Selections{"testing": "full"}))
+	if !strings.Contains(full, "broader test, build, and lint checks") || strings.Contains(full, "## Code") {
+		t.Errorf("full verification should survive without duplicating the design skill:\n%s", full)
+	}
+}
+
+func TestContextEstimateUsesGeneratedPolicy(t *testing.T) {
+	dir := t.TempDir()
+	s := newSession(t, dir)
+	s.SetChoices(choice.Selections{"workflow": "minimal", "assistants": []string{"agents-md"}})
+	p, err := s.Plan()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Apply(&p); err != nil {
+		t.Fatal(err)
+	}
+	if want := len(instructions(t, dir)) / 4; p.ContextTokens != want {
+		t.Errorf("context estimate = %d, want %d from the generated policy", p.ContextTokens, want)
 	}
 }
 

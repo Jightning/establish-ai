@@ -1,1 +1,1 @@
-- Make reversible implementation choices inside agreed behavior. Reopen a decision when its assumptions fail or the outcome would change.
+- Decide routine implementation details. Ask the owner to choose when an unresolved tradeoff changes public behavior, compatibility, or risk.

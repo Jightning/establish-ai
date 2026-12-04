@@ -379,38 +379,36 @@ Tracked separately, because knowing what you are building does not mean you have
 decided how. Each is detected from the target directory: a present, non-empty
 file switches its flag on, and an empty stub does not count.
 
-The combination decides which stubs get seeded and what the Docs section of the instruction file says. With an
-idea written and no architecture, it reads:
-
-```
-- `docs/idea.md` is written. Read it before changing behavior, and fix it in
-  the same change when it turns out wrong.
-- `docs/architecture.md` is still a stub. Decide structure there before
-  spreading it through the code.
-```
-
-That matters because pointing an assistant at an empty file as though it were
-authoritative is worse than telling it the file is not written yet.
+These choices seed missing documents and add task-specific pointers to written
+ones. `AGENTS.md` points to a written idea for product intent and to a written
+architecture for system boundaries. Seeded stubs are available for authoring.
 
 ---
 
 ## What the instruction document ends up saying
 
-The base is about 25 lines and is capped: at most 8 lines from any one module,
-and 50 in total, both checked at build time. It is read on every request, so
-every line is a recurring cost and growth has to be an error rather than a
-drift.
+Codex reads `AGENTS.md`. Claude Code imports it, and selected secondary adapters
+receive a copy. The default policy covers where to record decisions, what
+requires owner approval, and which checks to run and report. The selected
+approval rule appears under scope and ownership. Add confirmed project commands
+or local conventions when they help the agent act correctly.
 
-Written as `AGENTS.md`, with an import for Claude Code and copies for selected secondary adapters.
+The agent checks available evidence before escalating a decision. Its chat
+message gives a returning reader the goal, current behavior, practical tradeoffs,
+and a recommendation with any uncertainty that matters. The question tool carries
+the decision itself. The agent owns routine diagnosis, repairs, and retries. If
+only the owner can act, the handoff explains why, what to do, and what that step
+unlocks. These rules apply with or without the optional design interview skill.
 
-| section | comes from | notes |
-|---|---|---|
-| Docs | `core`, replaced by `core-docs-existing` | Points at `idea`, `architecture`, `decisions`. When the docs already exist, the wording changes to "read these first" rather than "write these". |
-| Commands | `core` | A place to record the project's confirmed commands. |
-| Scope and ownership | `core` | Completion, decisions, permissions, handoff, and reporting. |
-| Autonomy | the autonomy choice | Replaced, not appended. |
-| Testing | the testing choice | Replaced, not appended. |
-| Code | `core`, appended to by `frontend` | Style, DRY, one responsibility, comments only where needed, tests for behaviour changes. |
+Custom fragments can still target `Commands`, `Code`, and `Autonomy`. Empty
+sections marked `<!-- omit-if-empty -->` disappear from the generated policy.
+The `<!-- inline-section -->` marker keeps a section's content while hiding its
+heading, including when a custom fragment replaces that content. Source section
+fragments are capped at eight lines per module, with a combined 50-line budget.
+The preview estimates context from the rendered policy.
+
+The policy favors non-standard rules, relevant checks, and pointers to facts the
+agent needs for the task. [Repository context study](https://arxiv.org/abs/2602.11988) · [OpenAI guidance on task-specific context](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra#up-to-date-agentsmd)
 
 ---
 

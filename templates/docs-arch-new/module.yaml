@@ -9,8 +9,3 @@ render:
   - source: docs/architecture.md.tmpl
     target: docs/architecture.md
 
-fragments:
-  - target: AGENTS.md
-    section: Docs
-    source: fragments/claude.md
-    order: 12
