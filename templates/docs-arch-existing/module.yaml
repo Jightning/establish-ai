@@ -1,7 +1,6 @@
 id: docs-arch-existing
-name: Architecture already written
-description: Starts from the architecture that is already on disk.
-when: architecture_exists
+name: Architecture navigation
+description: Gives every project a route to its local design docs.
 priority: 12
 requires: [core]
 

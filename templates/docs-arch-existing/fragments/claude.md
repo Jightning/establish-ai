@@ -1,1 +1,1 @@
-- Consult `docs/architecture.md` for system boundaries.
+- Search `docs/` for design details. Find boundaries in `docs/architecture.md`.

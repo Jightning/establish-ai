@@ -1,6 +1,6 @@
 id: docs-arch-new
 name: Architecture to write
-description: Seeds docs/architecture.md.
+description: Seeds a short architecture map in docs/architecture.md.
 when: not architecture_exists
 priority: 12
 requires: [core]

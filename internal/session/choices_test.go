@@ -72,20 +72,47 @@ func TestIdeaAndArchitectureAreIndependent(t *testing.T) {
 
 }
 
-// Existing docs get task-specific pointers. The seeded stubs carry no project
-// facts for the agent to load.
-func TestDocsSectionReflectsWhatExists(t *testing.T) {
+// The architecture route works before and after the starter is filled in.
+// The product intent pointer is still conditional on a written idea.
+func TestDocsSectionRoutesArchitectureFromFirstSetup(t *testing.T) {
 	mixed := instructions(t, scaffold(t, nil, choice.Selections{"idea_exists": true}))
 
 	if !strings.Contains(mixed, "`docs/idea.md` for product intent") {
 		t.Error("the agent should know when to consult the written idea")
 	}
-	if strings.Contains(mixed, "docs/architecture.md") {
-		t.Error("an unwritten architecture does not belong in the policy")
-	}
 	written := instructions(t, scaffold(t, nil, choice.Selections{"architecture_exists": true}))
-	if !strings.Contains(written, "`docs/architecture.md` for system boundaries") || strings.Contains(written, "docs/idea.md") {
-		t.Error("only the written architecture should be referenced")
+	if strings.Contains(written, "docs/idea.md") {
+		t.Error("an unwritten idea does not need a separate pointer")
+	}
+	for _, policy := range []string{mixed, written} {
+		if strings.Count(policy, "docs/architecture.md") != 1 ||
+			!strings.Contains(policy, "Search `docs/` for design details. Find boundaries in `docs/architecture.md`.") {
+			t.Errorf("the policy should offer direct search and one architecture route:\n%s", policy)
+		}
+	}
+}
+
+func TestFreshArchitectureStartsAsAMap(t *testing.T) {
+	dir := scaffold(t, nil, nil)
+	mapDoc := read(t, dir, "docs/architecture.md")
+	for _, want := range []string{"## System map", "## Detailed design", "`architecture/`", "[product intent](idea.md)", "[decision log](decisions.md)", "entry points", "descriptive headings", "read independently"} {
+		if !strings.Contains(mapDoc, want) {
+			t.Errorf("architecture map is missing %q", want)
+		}
+	}
+	if exists(dir, "docs/architecture") || strings.Contains(mapDoc, "Modules applied at scaffold time") {
+		t.Error("the starter map should skip empty component docs and scaffold metadata")
+	}
+}
+
+func TestDecisionLogStartsWithRoomForProjectDecisions(t *testing.T) {
+	dir := scaffold(t, nil, nil)
+	log := read(t, dir, "docs/decisions.md")
+	if !strings.Contains(log, "| Date | Context | Decision | Consequences |") {
+		t.Error("the decision log should capture why a project decision was needed and what it changes")
+	}
+	if strings.Contains(log, "Scaffolded") {
+		t.Error("generator metadata should not appear as a project decision")
 	}
 }
 
@@ -275,10 +302,10 @@ func TestOwnerHandoffsAreGroundedAndActionable(t *testing.T) {
 
 func TestDefaultPolicyKeepsOnlyActionableInstructions(t *testing.T) {
 	out := instructions(t, scaffold(t, nil, nil))
-	if words := len(strings.Fields(out)); words > 145 {
-		t.Errorf("default policy is %d words, want at most 145", words)
+	if words := len(strings.Fields(out)); words > 155 {
+		t.Errorf("default policy is %d words, want at most 155", words)
 	}
-	for _, redundant := range []string{"## Autonomy", "## Commands", "## Code", "<!--", "WORKFLOW.md", "docs/idea.md", "docs/architecture.md"} {
+	for _, redundant := range []string{"## Autonomy", "## Commands", "## Code", "<!--", "WORKFLOW.md", "docs/idea.md"} {
 		if strings.Contains(out, redundant) {
 			t.Errorf("default policy contains %q", redundant)
 		}

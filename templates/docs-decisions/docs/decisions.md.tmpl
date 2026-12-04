@@ -1,11 +1,7 @@
 # Decisions
 
-A running log of choices worth remembering, newest first. Each entry should say what was decided, what
-the rejected alternative was, and why -- the "why" is the part that goes stale in commit messages and
-survives here.
+A record of project decisions, newest first. Capture what prompted the decision,
+why this option was chosen, and what changes as a result.
 
-| Date | Decision | Rejected alternative | Reason |
+| Date | Context | Decision | Consequences |
 |---|---|---|---|
-| {{ .Date }} | Scaffolded {{ .ProjectName }} with establish-ai {{ .Version }} using modules: {{ range $i, $m := .Modules }}{{ if $i }}, {{ end }}{{ $m }}{{ end }} | Hand-assembling `CLAUDE.md`, skills, and docs from a previous project | Deterministic, offline, and repeatable via `.establish-ai.yaml` |
-
-Add new rows above this line as decisions are made, most recent first.

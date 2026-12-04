@@ -258,12 +258,11 @@ Platform pages appear when at least one of their integrations applies.
 
 ### Doc lookup (`docs_lookup`)
 
-Enables `context7`, an MCP server that fetches current library documentation.
-
-**Why it is a question rather than a rating.** MCP servers are the expensive
-class, so nothing here turns one on from a slider. Worth it when you are on a
-fast-moving library where the model's recall is out of date, and not worth it
-otherwise.
+Enables the Claude Code Context7 plugin for looking up third-party APIs and
+examples. It defaults to off. Use it when a task depends on current library
+behavior, especially when the installed version matters. Codex users can add
+it separately through [Context7's Codex setup](https://context7.com/docs/clients/codex).
+Project architecture, decisions, and source are retrieved from the local repo.
 
 ### Document generation (`documents`)
 
@@ -379,9 +378,28 @@ Tracked separately, because knowing what you are building does not mean you have
 decided how. Each is detected from the target directory: a present, non-empty
 file switches its flag on, and an empty stub does not count.
 
-These choices seed missing documents and add task-specific pointers to written
-ones. `AGENTS.md` points to a written idea for product intent and to a written
-architecture for system boundaries. Seeded stubs are available for authoring.
+These choices seed missing documents. `AGENTS.md` points to a written idea for
+product intent. Every project gets a route to local design docs from day one.
+For a known topic, search `docs/` by the names used in code and read the relevant
+sections. For unfamiliar areas, use `docs/architecture.md` to locate the owning
+component, entry points, contracts, and cross-component constraints. Record why
+durable decisions were made and their consequences in `docs/decisions.md`.
+
+Start with descriptive headings in one short system map. Move detail into
+`docs/architecture/` when it is usually read independently and link it from the
+map. Existing architecture files are preserved on normal replay.
+[OpenAI's repository knowledge layout](https://openai.com/index/harness-engineering/#we-made-repository-knowledge-the-system-of-record)
+· [Architecture decision records](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
+
+Repository indexes are worth evaluating when agents repeatedly miss relevant
+files or spend several rounds finding them. On nine Kubernetes bugs, mandatory
+index-first search averaged 264k processed tokens per task versus 189k for local
+search. In a different benchmark, a structural index using code relationships
+reduced tokens and increased the solve rate in the same harness. There is no
+repository-size cutoff in this setup. Evaluate an index on representative tasks
+using successful outcomes, total tokens per success, wall time, and cache usage.
+[Kubernetes retrieval benchmark](https://www.cncf.io/blog/2026/05/08/benchmarking-ai-agent-retrieval-strategies-on-kubernetes-bug-fixes/#token-economics)
+· [Structural index study](https://arxiv.org/html/2606.22417v1#S6.SS2)
 
 ---
 
