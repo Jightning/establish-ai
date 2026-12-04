@@ -126,6 +126,11 @@ func (m *appModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 
 		switch msg.String() {
+		case "ctrl+r":
+			if cur.kind == kindChoices || cur.kind == kindRatings {
+				m.push(newPreviewScreen(m.sess), kindPreview)
+				return m, nil
+			}
 		case "ctrl+c":
 			m.quit = true
 			return m, tea.Quit
@@ -158,10 +163,10 @@ func (m *appModel) handleNav(msg navMsg) (tea.Model, tea.Cmd) {
 	case navAdvance:
 		switch m.current().kind {
 		case kindProject:
-			m.push(newRatingsScreen(m.sess), kindRatings)
-		case kindRatings:
 			m.push(newChoicesScreen(m.sess), kindChoices)
 		case kindChoices:
+			m.push(newRatingsScreen(m.sess), kindRatings)
+		case kindRatings:
 			m.push(newPreviewScreen(m.sess), kindPreview)
 		}
 	case navBack:

@@ -6,6 +6,7 @@
 package apply
 
 import (
+	"bytes"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -15,11 +16,10 @@ import (
 	"github.com/jightning/establish-ai/internal/safepath"
 )
 
-// filePerm is used for every generated file. Templates carry no mode bits: the
-// tool writes documents and config, never executables.
 const (
-	filePerm = 0o644
-	dirPerm  = 0o755
+	filePerm   = 0o644
+	dirPerm    = 0o755
+	scriptPerm = 0o755
 )
 
 // Result reports what a run did.
@@ -98,7 +98,13 @@ func stageAll(actions []plan.Action, staging string, ctx render.Context) ([]stag
 		if err := os.MkdirAll(filepath.Dir(temp), dirPerm); err != nil {
 			return nil, fmt.Errorf("staging %s: %w", a.Path, err)
 		}
-		if err := os.WriteFile(temp, content, filePerm); err != nil {
+		permissions := os.FileMode(filePerm)
+		// The embedded filesystem has no executable bits. Vendored skills use
+		// shebangs for upstream helpers intended to run directly.
+		if a.SkillPayload && bytes.HasPrefix(content, []byte("#!")) {
+			permissions = scriptPerm
+		}
+		if err := os.WriteFile(temp, content, permissions); err != nil {
 			return nil, fmt.Errorf("staging %s: %w", a.Path, err)
 		}
 		staged = append(staged, stagedFile{temp: temp, rel: a.Path})

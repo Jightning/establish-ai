@@ -137,35 +137,31 @@ request. A plugin with no skills is free until you invoke it.
 
 ### `core`
 
-Writes `AGENTS.md`, `PROMPTS.md`, `.gitignore`, and the `docs/` skeleton.
+Writes the instruction policy, `WORKFLOW.md`, `.gitignore`, and the `docs/` skeleton.
 
 ---
 
 ## Which assistant (`assistants`)
 
-Coding assistants read their instructions from different filenames while wanting
-the same content, so the document is built once as `AGENTS.md` and mirrored to
-wherever each tool looks. The copies share their source, so they cannot drift.
+Codex reads `AGENTS.md` directly. Claude Code imports the same file, so future
+edits to the shared policy apply to both. The other adapters receive a copy of
+the policy at generation time.
 
-| value | mirrored to |
+| Assistant | Instruction entry point |
 |---|---|
-| Claude Code | `.claude/CLAUDE.md` |
+| Codex and other AGENTS.md-aware tools | `AGENTS.md` |
+| Claude Code | `.claude/CLAUDE.md` imports `AGENTS.md` |
 | Cursor | `.cursor/rules/project.mdc` |
 | GitHub Copilot | `.github/copilot-instructions.md` |
 | Gemini CLI | `GEMINI.md` |
 | Windsurf | `.windsurf/rules/project.md` |
 
-`AGENTS.md` is one of the options rather than an extra file. Pick nothing and the
-document stays there, which is what Codex and other AGENTS.md-aware tools read.
-Pick an assistant and the document goes to that assistant's path instead, so a
-project never carries two files saying the same thing. Pick both and you get
-both, because at that point you asked for it.
+The generator keeps `AGENTS.md` when no assistant is selected, when the
+`AGENTS.md` option is selected, or when Claude Code needs it for the import.
 
-**Why plugins are tied to Claude.** Plugins, skills, and `settings.json` are a
-Claude Code mechanism. No other assistant reads them, so every module that
-enables a plugin says `"claude" in assistants` in its own condition. Pick only
-Cursor and you get the instruction file, the docs, and the kickoff prompts, with
-no `.claude/` directory at all.
+Claude Code marketplace declarations and permissions go in `.claude/settings.json`.
+The portable workflow skills are copied into `.agents/skills` for Codex, with a
+second copy in `.claude/skills` when Claude Code is selected.
 
 ### `claude-settings` (when Claude is selected)
 
@@ -177,51 +173,33 @@ asked to read a file that happens to contain one.
 
 ## How the assistant works
 
-These write a section of `CLAUDE.md` and enable nothing, so they cost a few
-lines of context and no plugins.
+These write short policy sections and enable no plugins.
 
-### Autonomy: `Guided` / `Balanced` / `Autonomous`
+### Approval (`autonomy`)
 
-How far the assistant goes between check-ins.
-
-**Why it exists.** The right answer changes with the project and the day. On
-something delicate you want a proposal before anything moves. On a scratch
-project you want it to finish the job. Without an explicit setting you get
-whatever the model's default happens to be, which is usually somewhere in the
-middle and never stated.
+**Approve plans** asks for approval of the approach and acceptance checks before
+substantial work. **As needed** handles routine choices and asks when an unresolved
+decision changes the outcome, compatibility, or material risk. Saved Autonomous
+profiles now use As needed.
 
 ### Testing: `Manual` / `Changed only` / `Full`
 
-Whether the assistant runs verification itself or hands you the command.
+Manual gives the owner the command and expected result. Changed only runs the
+relevant checks and adds an integration or entry-point check for riskier work.
+Full also runs broader checks for affected components.
 
-**Why it is separate from autonomy.** They are genuinely different questions. A
-sensible combination is "decide freely, but run nothing", which you cannot
-express with a single slider. Manual does not mean verifying less: it still has
-to say what to run and what a correct result looks like. The depth of what gets
-checked is unchanged; who presses the button is not.
+### Design interview (`workflow`)
 
-### Workflow: `Minimal` / `Standard` / `Superpowers`
-
-| value | enables | context cost |
-|---|---|---|
-| Minimal | nothing, plus one prompt about agreeing an approach first | none |
-| Standard | `feature-dev`, `commit-commands` | small |
-| Superpowers | `superpowers` (vendored, 14 skills) | ~615 tokens per request |
-
-**Why Superpowers is opt-in rather than the default.** It is the most capable
-option here and the single most expensive item in the catalogue. Brainstorming,
-planning, test-driven development, systematic debugging, and verification before
-claiming completion are genuinely valuable, and ~615 tokens on every request is
-a real price. That should be a decision you make, not one you inherit.
-
-**Why Standard is the default.** `feature-dev` and `commit-commands` are agents
-and commands, so they cost nothing until invoked.
+The default **On** installs Matt Pocock's pinned `grill-me` skill and adds about
+60 tokens of skill metadata. **Off** uses the assistant's built-in tools. Saved
+Superpowers profiles use the design interview on replay. Existing project files
+are preserved. The plugin cost table includes assets available to custom modules.
 
 ---
 
 ## Quality and review
 
-### `review` (when `tooling` is Enforced)
+### `review` (when `tooling` is Review plugins)
 
 Enables `code-review`, `code-simplifier`, `pr-review-toolkit`,
 `claude-md-management`, `session-report`, and `hookify`.
@@ -380,17 +358,17 @@ deployment guide is a liability within months.
 
 ---
 
-## Kickoff prompts
+## Project references
 
-Four axes enable no plugins at all. They add a design prompt to `PROMPTS.md` and
-cost nothing on an ongoing basis.
+Selected axes add links to upstream material in `WORKFLOW.md` for use when relevant.
 
-| axis | at | adds a prompt for |
+| Axis | At | Reference |
 |---|---|---|
-| `backend` | Substantial | The API surface, its error cases, and any background jobs. |
-| `auth` | Required | The sign-in flow, what a session is, and which roles reach what. |
-| `data` | Modeled | Entities, relationships, database constraints, and migration risk. |
-| `infra` | Automated | Environments, CI, secret handling, and rollback. |
+| `backend` | Substantial | OpenAPI Specification |
+| `auth` | Required | OWASP authentication and authorization cheat sheets |
+| `data` | Modeled | Evolutionary Database Design |
+| `infra` | Automated | Operational Excellence |
+| `frontend` | Designed | Learn Responsive Design |
 
 ### Which documents already exist (`idea_exists`, `architecture_exists`)
 
@@ -398,8 +376,7 @@ Tracked separately, because knowing what you are building does not mean you have
 decided how. Each is detected from the target directory: a present, non-empty
 file switches its flag on, and an empty stub does not count.
 
-The combination decides three things. Which stubs get seeded, which kickoff
-prompts you get, and what the Docs section of the instruction file says. With an
+The combination decides which stubs get seeded and what the Docs section of the instruction file says. With an
 idea written and no architecture, it reads:
 
 ```
@@ -412,13 +389,6 @@ idea written and no architecture, it reads:
 That matters because pointing an assistant at an empty file as though it were
 authoritative is worse than telling it the file is not written yet.
 
-**Why these are prompts rather than plugins.** They are one-time design
-questions. Once you have answered "what does a session look like here", the
-answer belongs in `docs/architecture.md`, not in a plugin re-injecting guidance
-on every request. The `docs_exist` choice controls which set of kickoff prompts
-you get: the full sequence starting from writing the idea, or a shorter one that
-starts by reading what is already written.
-
 ---
 
 ## What the instruction document ends up saying
@@ -428,13 +398,13 @@ and 50 in total, both checked at build time. It is read on every request, so
 every line is a recurring cost and growth has to be an error rather than a
 drift.
 
-Written as `AGENTS.md` and mirrored to each selected assistant.
+Written as `AGENTS.md`, with an import for Claude Code and copies for selected secondary adapters.
 
 | section | comes from | notes |
 |---|---|---|
 | Docs | `core`, replaced by `core-docs-existing` | Points at `idea`, `architecture`, `decisions`. When the docs already exist, the wording changes to "read these first" rather than "write these". |
-| Commands | `core` | Left deliberately empty for you to fill in. An assistant that has to guess how to run your tests will guess wrong. |
-| Principles | `core` | Don't overengineer, fail fast, fix root causes, ask before deciding. |
+| Commands | `core` | A place to record the project's confirmed commands. |
+| Scope and ownership | `core` | Completion, decisions, permissions, handoff, and reporting. |
 | Autonomy | the autonomy choice | Replaced, not appended. |
 | Testing | the testing choice | Replaced, not appended. |
 | Code | `core`, appended to by `frontend` | Style, DRY, one responsibility, comments only where needed, tests for behaviour changes. |

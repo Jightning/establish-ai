@@ -25,7 +25,7 @@ type RenderRule struct {
 
 // A FragmentRule contributes an ordered section to a shared target file.
 //
-// This is the mechanism behind assembled CLAUDE.md and PROMPTS.md files. It is
+// This is the mechanism behind assembled AGENTS.md and WORKFLOW.md files. It is
 // deliberately the only composition primitive: any file that several modules
 // need to contribute to uses it, with no per-file special casing anywhere.
 type FragmentRule struct {
@@ -46,9 +46,7 @@ type FragmentRule struct {
 // unbudgeted CLAUDE.md silently taxes the whole project. The caps make growth
 // an error rather than a slow drift back to the 150-line version.
 const (
-	// AGENTS.md is the canonical instruction file, mirrored to wherever each
-	// assistant looks. Assistants disagree about the filename but not about the
-	// content, so the document is built once and copied.
+	// AGENTS.md is the canonical policy. Host adapters can import it or mirror it.
 	ContextFileTarget        = "AGENTS.md"
 	MaxContextLinesPerModule = 8
 	MaxContextLines          = 50
@@ -123,6 +121,8 @@ type Module struct {
 	// plugin is vendored as skill files or declared in settings is decided by
 	// the generated skills manifest, never stated here.
 	Enables []string
+	// SkillsTarget overrides the default Claude skill directory for vendored plugins.
+	SkillsTarget string
 
 	// Root exposes the module's payload files, rooted at its directory.
 	Root fs.FS

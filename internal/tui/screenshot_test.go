@@ -4,10 +4,52 @@ import (
 	"strings"
 	"testing"
 
+	tea "github.com/charmbracelet/bubbletea"
+
 	establish "github.com/jightning/establish-ai"
 	"github.com/jightning/establish-ai/internal/registry"
 	"github.com/jightning/establish-ai/internal/session"
 )
+
+func TestReviewShortcutKeepsAssistantChoiceAndSkipsOptionalPages(t *testing.T) {
+	s := demoSession(t)
+	m := newAppModel(s)
+	m.Update(tea.WindowSizeMsg{Width: 96, Height: 30})
+	_, next := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m.Update(next())
+	if m.current().kind != kindChoices {
+		t.Fatal("project confirmation should take users to assistant selection first")
+	}
+	if !strings.Contains(m.View(), "ctrl+r review") {
+		t.Fatal("the review shortcut should be visible before optional setup")
+	}
+	m.Update(tea.KeyMsg{Type: tea.KeyEnter}) // Add Codex.
+	m.Update(tea.KeyMsg{Type: tea.KeyRight})
+	m.Update(tea.KeyMsg{Type: tea.KeyEnter}) // Deselect Claude Code.
+	m.Update(tea.KeyMsg{Type: tea.KeyCtrlR})
+	preview, ok := m.current().screen.(*previewScreen)
+	if !ok {
+		t.Fatal("the shortcut should open the preview")
+	}
+	if preview.planErr != nil || !strings.Contains(m.View(), "AGENTS.md") || strings.Contains(m.View(), ".claude/") {
+		t.Errorf("preview should show the Codex-only plan:\n%s", m.View())
+	}
+	m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	if m.current().kind != kindChoices || !strings.Contains(m.View(), "[x] Codex") {
+		t.Errorf("going back should preserve the chosen assistant:\n%s", m.View())
+	}
+}
+
+func TestSetupShowsUserChoicesWithoutInternalModuleNames(t *testing.T) {
+	shots := Screenshots(demoSession(t), 96, 30)
+	for _, shot := range shots {
+		for _, hidden := range []string{"modules:", "workflow-standard", "Superpowers", "Autonomous"} {
+			if strings.Contains(shot.Body, hidden) {
+				t.Errorf("%s shows %q", shot.Title, hidden)
+			}
+		}
+	}
+}
 
 func demoSession(t *testing.T) *session.Session {
 	t.Helper()

@@ -1,6 +1,6 @@
 id: docs-idea-new
 name: Idea to write
-description: Seeds docs/idea.md and the prompts that fill it in.
+description: Seeds docs/idea.md.
 when: not idea_exists
 priority: 10
 requires: [core]
@@ -13,7 +13,4 @@ fragments:
   - target: AGENTS.md
     section: Docs
     source: fragments/claude.md
-    order: 10
-  - target: PROMPTS.md
-    source: fragments/prompts.md
     order: 10

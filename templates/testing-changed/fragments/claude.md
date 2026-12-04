@@ -1,3 +1,2 @@
-- Run the tests covering what you changed. Don't run full suites or long builds
-  unless I ask.
-- Say what you verified and what you did not.
+- Run the repository's relevant checks. For high-risk or cross-cutting changes, verify the affected integration or real entry point in an authorized environment.
+- Report missing checks and external acceptance separately from observed results.

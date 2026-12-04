@@ -1,6 +1,6 @@
 id: core
 name: Core
-description: "The always-on backbone: the instruction document, kickoff prompts, and repo defaults."
+description: Shared project policy, workflow guide, and repo defaults.
 priority: 0
 
 copy:
@@ -12,6 +12,6 @@ render:
     target: AGENTS.md
 
 fragments:
-  - target: PROMPTS.md
-    source: fragments/prompt-base.md
+  - target: WORKFLOW.md
+    source: fragments/workflow.md
     order: 0

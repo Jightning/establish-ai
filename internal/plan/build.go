@@ -24,6 +24,7 @@ func Build(target string, mods []module.Module, ctx render.Context, plugins Plug
 	// marks that one action as conflicted instead of adding a duplicate entry.
 	indexByPath := make(map[string]int)
 	fragmentsByTarget := make(map[string][]FragmentPart)
+	countedPlugins := make(map[string]bool)
 	var settingsParts []JSONPart
 
 	for _, m := range mods {
@@ -34,11 +35,12 @@ func Build(target string, mods []module.Module, ctx render.Context, plugins Plug
 		if err != nil {
 			return Plan{}, err
 		}
+		p.ContextTokens += copiedSkillTokens(copyActions)
 		renderActions, err := expandRenders(m)
 		if err != nil {
 			return Plan{}, err
 		}
-		pluginActions, declared, tokens, err := expandPlugins(m, plugins)
+		pluginActions, declared, tokens, err := expandPlugins(m, plugins, countedPlugins)
 		if err != nil {
 			return Plan{}, err
 		}
@@ -89,16 +91,14 @@ func Build(target string, mods []module.Module, ctx render.Context, plugins Plug
 	if err := applyMirrors(&p, mods, indexByPath); err != nil {
 		return Plan{}, err
 	}
-	dropMirroredOriginal(&p, mods, module.ContextFileTarget)
-
-	for _, a := range p.Actions {
-		if a.Path == module.ContextFileTarget {
-			if err := checkContextBudget(a); err != nil {
-				return Plan{}, err
-			}
-			p.ContextTokens += contextFileTokens(a)
+	if i, ok := indexByPath[module.ContextFileTarget]; ok {
+		a := p.Actions[i]
+		if err := checkContextBudget(a); err != nil {
+			return Plan{}, err
 		}
+		p.ContextTokens += contextFileTokens(a)
 	}
+	dropMirroredOriginal(&p, mods, module.ContextFileTarget)
 
 	sortActions(p.Actions)
 	return p, nil

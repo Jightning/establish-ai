@@ -68,7 +68,7 @@ func (s *resultScreen) View(width, height int) string {
 	}
 
 	b.WriteString("\n")
-	b.WriteString(subtleStyle.Render("Next: open PROMPTS.md in your project for suggested next steps."))
+	b.WriteString(subtleStyle.Render("Open the project in your assistant to start. See WORKFLOW.md for setup details."))
 
 	return sizedBox(b.String(), width, height)
 }

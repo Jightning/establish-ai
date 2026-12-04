@@ -75,6 +75,12 @@ func runHeadless(sess *session.Session, opts options) (int, error) {
 	}
 	sess.SetRatings(axis.Ratings(prof.Ratings))
 	sess.SetChoices(prof.Choices)
+	if prof.Choices["workflow"] == "superpowers" && sess.Choices["workflow"] == "standard" {
+		fmt.Fprintln(os.Stderr, "note: Superpowers was retired. This run uses the design interview skill.")
+	}
+	if prof.Choices["autonomy"] == "autonomous" && sess.Choices["autonomy"] == "balanced" {
+		fmt.Fprintln(os.Stderr, "note: Autonomous and Balanced were merged. This run asks for decisions when needed.")
+	}
 	if prof.ProjectName != "" && opts.replayPath != "" {
 		// A replayed project keeps its own name only when the target is that
 		// same project; otherwise the target directory names the new project.
@@ -195,7 +201,7 @@ func printResult(sess *session.Session, result apply.Result) {
 			fmt.Printf("  %s %s\n", planview.Marker(plan.StatusSkipExisting), path)
 		}
 	}
-	fmt.Printf("\nNext: open %s and work through PROMPTS.md\n", sess.Target)
+	fmt.Printf("\nOpen %s in your assistant to start. WORKFLOW.md has the setup details.\n", sess.Target)
 }
 
 // sameDir reports whether two paths refer to the same directory.

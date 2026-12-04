@@ -1,11 +1,11 @@
 id: auth
 name: Auth
-description: Kickoff prompts for the auth side of the project.
+description: Adds references for authentication and authorization.
 when: auth >= 4
 priority: 320
 requires: [core]
 
 fragments:
-  - target: PROMPTS.md
-    source: fragments/prompts.md
+  - target: WORKFLOW.md
+    source: fragments/workflow.md
     order: 32

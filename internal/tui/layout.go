@@ -172,27 +172,6 @@ func visibleLen(s string) int {
 }
 
 // renderSummary draws the live plan summary under a screen's controls.
-//
-// The module list grows as templates are added, so it is wrapped rather than
-// left to overflow into the description panel.
-func renderSummary(modules, summary, cost, work string, width int) string {
-	var b strings.Builder
-	for i, line := range wrapLines("modules: "+strings.TrimSpace(modules), width) {
-		if i > 0 {
-			b.WriteByte('\n')
-		}
-		b.WriteString(subtleStyle.Render(line))
-	}
-	if summary != "" {
-		b.WriteByte('\n')
-		b.WriteString(subtleStyle.Render(summary))
-	}
-	if cost != "" {
-		b.WriteString(subtleStyle.Render(" · "))
-		b.WriteString(costStyle.Render(cost))
-	}
-	if work != "" {
-		b.WriteString(subtleStyle.Render(" · " + work))
-	}
-	return b.String()
+func renderSummary(summary, cost string) string {
+	return subtleStyle.Render(summary+" · ") + costStyle.Render(cost)
 }

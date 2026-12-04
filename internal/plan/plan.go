@@ -55,6 +55,8 @@ type Action struct {
 	Kind   Kind
 	Source Source
 	Status Status
+	// SkillPayload marks upstream skill files whose scripts retain execution support.
+	SkillPayload bool
 	// Owners lists the module IDs that contributed to this path, in order.
 	Owners []string
 	// Detail carries a human-readable note for the preview, such as a conflict

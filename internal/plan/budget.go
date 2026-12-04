@@ -4,9 +4,32 @@ import (
 	"bytes"
 	"fmt"
 	"io/fs"
+	"path"
 
 	"github.com/jightning/establish-ai/internal/module"
 )
+
+// Plugin skill metadata is counted by the manifest. This covers files installed
+// directly by copy rules before mirrors create a second host's copy.
+func copiedSkillTokens(actions []Action) int {
+	var chars int
+	for _, action := range actions {
+		matched, _ := path.Match(".agents/skills/*/SKILL.md", action.Path)
+		if !matched {
+			continue
+		}
+		source := action.Source.(LiteralSource)
+		data, err := fs.ReadFile(source.FS, source.Path)
+		if err != nil || !bytes.HasPrefix(data, []byte("---\n")) {
+			continue
+		}
+		metadata, _, ok := bytes.Cut(data[4:], []byte("\n---"))
+		if ok {
+			chars += len(metadata)
+		}
+	}
+	return chars / 4
+}
 
 // checkContextBudget refuses a selection whose CLAUDE.md would be too long.
 //

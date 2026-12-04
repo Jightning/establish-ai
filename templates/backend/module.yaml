@@ -1,11 +1,11 @@
 id: backend
 name: Backend
-description: Kickoff prompts for the backend side of the project.
+description: Adds an HTTP API design reference.
 when: backend >= 4
 priority: 310
 requires: [core]
 
 fragments:
-  - target: PROMPTS.md
-    source: fragments/prompts.md
+  - target: WORKFLOW.md
+    source: fragments/workflow.md
     order: 31

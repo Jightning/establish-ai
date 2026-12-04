@@ -1,12 +1,12 @@
 id: workflow-minimal
 name: Minimal workflow
-description: No process plugins. The leanest context footprint.
+description: Uses the shared policy and the assistant's built-in workflow.
 when: 'workflow == "minimal"'
 priority: 100
 effort: light
 requires: [core]
 
 fragments:
-  - target: PROMPTS.md
-    source: fragments/prompts.md
-    order: 20
+  - target: WORKFLOW.md
+    source: workflow.md
+    order: 10

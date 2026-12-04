@@ -10,6 +10,3 @@ fragments:
     section: Docs
     source: fragments/claude.md
     order: 12
-  - target: PROMPTS.md
-    source: fragments/prompts.md
-    order: 12

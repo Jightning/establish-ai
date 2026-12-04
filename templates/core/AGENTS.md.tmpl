@@ -3,22 +3,19 @@
 ## Docs
 
 ## Commands
-<!-- build, test, lint, run. Fill these in once they exist. -->
+<!-- Record confirmed build, test, lint, and run commands here. -->
 
-## Principles
-1. Don't overengineer. Simple beats complex, and don't reinvent the wheel.
-2. Fail fast. Throw when preconditions aren't met.
-3. Fix root causes, not symptoms.
-4. Ask before making a deliberate decision.
+## Scope and ownership
+- Clarify the requested outcome and the evidence that would show it works. Continue through diagnosis, repair, and verification within the approved scope.
+- Ask the owner to choose when an unresolved choice changes the requested outcome, public behavior, compatibility, or material risk. Describe the concrete tradeoff and recommend an option. Use the host's question tool when available.
+- Get explicit approval for new authority, including destructive changes, external writes, spending, and production access. Keep going on independent work while a decision is pending.
+- For multi-session work, update the existing issue or plan. Use a local handoff only when needed.
+- Close with the result, what verified it, and any gap or owner action.
 
 ## Autonomy
-- Say what you are about to do before doing it.
 
 ## Testing
-- Verify what you changed before calling it done.
 
 ## Code
-- Match the style of the file you're editing.
-- DRY. One responsibility per file and function.
-- Comments only where the code can't speak for itself. Short and plain.
-- Every behavior change gets a test.
+- Follow repository conventions and use existing interfaces where they fit.
+- For behavior changes, reproduce the failure or write a failing test at the relevant entry point before fixing it where practical.

@@ -1,3 +1,0 @@
-- Carry the work to a finished state without checking in on routine decisions.
-- Fix problems you find on the way, and say what you fixed.
-- Use subagents for genuinely independent work.

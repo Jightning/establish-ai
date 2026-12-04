@@ -1,6 +1,6 @@
 id: frontend
 name: Frontend polish
-description: Treats visual design as part of the spec rather than a later pass.
+description: Adds frontend tools for Claude Code.
 when: '(frontend >= 6) and "claude" in assistants'
 priority: 300
 requires: [core]
@@ -14,6 +14,3 @@ fragments:
     source: fragments/claude.md
     section: Code
     order: 300
-  - target: PROMPTS.md
-    source: fragments/prompts.md
-    order: 30

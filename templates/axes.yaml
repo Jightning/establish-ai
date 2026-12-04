@@ -10,7 +10,7 @@ axes:
         help: No design guidance. Screens are built to work, not to look considered.
       - at: 6
         label: Designed
-        help: Adds the frontend-design skill and a prompt for deciding visual direction before building screens.
+        help: Adds a visual design reference and frontend tooling for Claude Code.
       - at: 9
         label: Art-directed
         help: >-
@@ -25,10 +25,10 @@ axes:
     levels:
       - at: 0
         label: Thin
-        help: No API prompts. Right for a static site or a thin client over someone else's API.
+        help: For a static site or a thin client over someone else's API.
       - at: 4
         label: Substantial
-        help: Adds a prompt for designing the API surface, its error cases, and any background jobs.
+        help: Adds an HTTP API design reference to WORKFLOW.md.
 
   - id: auth
     label: Authentication
@@ -40,7 +40,7 @@ axes:
         help: No sign-in. Nothing about sessions or permissions is added.
       - at: 4
         label: Required
-        help: Adds a prompt for the sign-in flow, what a session is, and which roles can reach what.
+        help: Adds OWASP authentication and authorization references to WORKFLOW.md.
       - at: 6
         label: Hardened
         help: Everything in Required, plus vulnerability scanning and security warnings on generated code.
@@ -52,10 +52,10 @@ axes:
     levels:
       - at: 0
         label: Minimal
-        help: No schema prompts. Right when data is a file or a single flat table.
+        help: For a project that stores data in a file or a single flat table.
       - at: 4
         label: Modeled
-        help: Adds a prompt for entities, relationships, database constraints, and migration risk.
+        help: Adds a reference for evolving the database safely.
 
   - id: infra
     label: Infrastructure
@@ -64,19 +64,19 @@ axes:
     levels:
       - at: 0
         label: Manual
-        help: No deployment prompts. You ship it by hand.
+        help: For a project you deploy by hand.
       - at: 5
         label: Automated
-        help: Adds deployment and CI prompts, plus security scanning of generated code.
+        help: Adds an operations reference and security plugins for Claude Code.
 
   - id: tooling
     label: Developer tooling
     help: How much review and cleanup runs automatically.
-    default: 5
+    default: 0
     levels:
       - at: 0
         label: Basic
-        help: No review automation. Nothing runs over your changes unless you ask.
+        help: Use the assistant's built-in review tools.
       - at: 5
-        label: Enforced
-        help: Adds automated code review, a simplification pass, and PR review agents.
+        label: Review plugins
+        help: Adds Claude Code plugins for code review, simplification, and PR review.

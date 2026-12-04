@@ -222,6 +222,7 @@ For each module in order, expand its three verbs:
 | `fragment` | a *contribution* to a shared target path, optionally to one named section | `AssembledSource` |
 | `settings` | a JSON object merged into `.claude/settings.json` | `MergedJSONSource` |
 | `enables` | a Claude Code plugin, copied or declared per the generated skills manifest | `LiteralSource` or `MergedJSONSource` |
+| `skills_target` | an optional `.agents/skills` destination for enabled vendored skills | `LiteralSource` |
 
 Fragments are grouped by target path and sorted by `(order, module priority, module ID)`, then
 collapsed into a single `AssembledSource` per path.
@@ -230,9 +231,8 @@ collapsed into a single `AssembledSource` per path.
 that must survive verbatim; running everything through the template engine would corrupt them.
 Opt-in templating is the safe default.
 
-**`PROMPTS.md` is not a special case.** It is an ordinary fragment target. So are `CLAUDE.md`,
-`docs/decisions.md`, and anything else composed from multiple modules. One mechanism, no per-file
-code. This is the main DRY win in the design.
+`WORKFLOW.md` is an ordinary fragment target. The same mechanism assembles
+`AGENTS.md` from the policy template and selected sections.
 
 Conflict detection: two `copy`/`render` actions targeting the same path is a `Conflict` status — the
 plan is still built and shown, but `apply` refuses. Fragments targeting the same path is the normal,
@@ -304,11 +304,11 @@ render:
     target: docs/auth-notes.md
 
 fragments:
-  - target: CLAUDE.md
+  - target: AGENTS.md
     source: fragments/claude-auth.md
     order: 400
-  - target: PROMPTS.md
-    source: fragments/prompt-auth.md
+  - target: WORKFLOW.md
+    source: fragments/workflow.md
     order: 40
 ```
 
@@ -331,9 +331,8 @@ Usage: `{{ .ProjectName }}`, `{{ if ge (index .Ratings "frontend") 6 }}…{{ end
 
 ### Shipped default modules
 
-`core` (always; base `CLAUDE.md`, `.gitignore`, `docs/` skeleton, base prompts), `web-frontend`,
-`backend`, `auth`, `data`, `cli-tool`, `library`. These are content, not code — the binary works
-identically with all of them deleted and replaced.
+`core` provides the policy, workflow guide, and `.gitignore`. Selected workflow
+modules add published skills. Other modules add project docs, references, or tools.
 
 ---
 
@@ -510,7 +509,7 @@ they are what would catch a manifest edit that silently stops matching.
 | Go static binary | Node/TS, Python | No runtime to install, no dependency tree to maintain. Directly serves "zero maintenance". |
 | Embedded defaults + overlay dir | Embedded-only, or external-only | Works on a fresh install with nothing configured; extensible without a rebuild. |
 | Ratings + declarative `when` | Tag checkboxes, fixed presets | Templates own their own selection logic, so the engine never grows as templates multiply. |
-| Fragments compose shared files | One template per combination | Avoids combinatorial explosion of `CLAUDE.md` variants. |
+| Fragments compose shared files | One template per combination | Keeps choices independently configurable in `AGENTS.md` and `WORKFLOW.md`. |
 | Hand-rolled `expr` | A general expression library | ~200 frozen lines beats a dependency that will want updating; the grammar can never grow attack surface. |
 | `copy` and `render` separate | Template everything | Skills contain literal `{{ }}` that must survive. |
 | Plan as a value | Write while walking templates | Preview, dry-run, and apply become one code path. Also makes the core testable without a filesystem. |
@@ -525,9 +524,9 @@ they are what would catch a manifest edit that silently stops matching.
 | Choices alongside ratings | Encoding booleans and sets as 0..10 axes | A boolean wearing a slider costume offers ten positions that change nothing. |
 | Axis levels derived from thresholds | Trusting the authored 0..10 range | Measured: every shipped axis had one threshold, so eleven positions encoded two outcomes. |
 | Inert options are a load error | A warning, or silence | An option nothing consumes asks a question whose answer is discarded. |
-| CLAUDE.md budgeted and capped | Letting it grow per module | Every line is re-read on every request, so growth is a recurring tax. |
+| AGENTS.md budgeted and capped | Letting it grow per module | The instruction policy is loaded into the agent's context. |
 | Skill payload discovered, not authored | Each module stating whether its plugin ships skills | Upstream owns that fact. Stating it in a manifest goes stale silently, and two of the first guesses were already wrong. |
-| One document, mirrored per assistant | A separate template per assistant | Assistants disagree about the filename, not the content. Mirrors share their source, so copies cannot drift. |
+| One policy with native entry points | A separate policy template per assistant | Codex reads `AGENTS.md` directly. Claude Code imports it. Secondary adapters receive copies from the same source at generation time. |
 | Plugin modules name Claude in their own condition | A flag in the engine | Plugins are a Claude Code mechanism. Saying so in the data keeps the engine free of assistant names and lets `--validate` reason about it. |
 | Marketplaces resolved per plugin | One hardcoded marketplace | Plugins are not all published in one place, and a declared plugin is useless without the entry saying where to find it. |
 | No setting for vendored versus fetched | An enum the user picks | 23 of 54 enabled plugins have no files to copy, so a local-only mode never existed. The switch offered a decision that was not available. |

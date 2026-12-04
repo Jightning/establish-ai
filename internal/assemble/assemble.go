@@ -1,6 +1,6 @@
 // Package assemble joins ordered fragments into a single document.
 //
-// This is the whole of the composition mechanism: CLAUDE.md, PROMPTS.md and any
+// This is the whole of the composition mechanism: AGENTS.md, WORKFLOW.md and any
 // other multi-contributor file are produced by the same function.
 package assemble
 
@@ -12,7 +12,7 @@ type Fragment struct {
 	Origin  string
 	Content []byte
 	// Section names the heading this fragment belongs under. Empty means the
-	// fragment is appended to the document, which is how PROMPTS.md works.
+	// fragment is appended to the document, which is how WORKFLOW.md works.
 	Section string
 	// Replace substitutes the section's body instead of adding to it, so a
 	// project type can override generic guidance rather than stack another

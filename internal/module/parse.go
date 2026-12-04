@@ -23,14 +23,15 @@ type manifest struct {
 	Requires  []string `yaml:"requires"`
 	Conflicts []string `yaml:"conflicts"`
 
-	Copy      []rawCopy      `yaml:"copy"`
-	Render    []rawRender    `yaml:"render"`
-	Fragments []rawFragment  `yaml:"fragments"`
-	Settings  map[string]any `yaml:"settings"`
-	Enables   []string       `yaml:"enables"`
-	Effort    string         `yaml:"effort"`
-	Mirror    []rawMirror    `yaml:"mirror"`
-	Keep      []string       `yaml:"keep"`
+	Copy         []rawCopy      `yaml:"copy"`
+	Render       []rawRender    `yaml:"render"`
+	Fragments    []rawFragment  `yaml:"fragments"`
+	Settings     map[string]any `yaml:"settings"`
+	Enables      []string       `yaml:"enables"`
+	SkillsTarget string         `yaml:"skills_target"`
+	Effort       string         `yaml:"effort"`
+	Mirror       []rawMirror    `yaml:"mirror"`
+	Keep         []string       `yaml:"keep"`
 }
 
 type rawMirror struct {
@@ -129,6 +130,12 @@ func Parse(data []byte, root fs.FS, origin string) (Module, error) {
 			return Module{}, fmt.Errorf("%s: enables lists an empty plugin name", origin)
 		}
 		m.Enables = append(m.Enables, name)
+	}
+	if mf.SkillsTarget != "" {
+		if mf.SkillsTarget != ".agents/skills" || len(m.Enables) == 0 {
+			return Module{}, fmt.Errorf("%s: skills_target must be .agents/skills and requires an enables entry", origin)
+		}
+		m.SkillsTarget = mf.SkillsTarget
 	}
 
 	for i, r := range mf.Copy {

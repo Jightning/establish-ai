@@ -1,11 +1,11 @@
 id: data
 name: Data
-description: Kickoff prompts for the data side of the project.
+description: Adds a reference for safely evolving the database.
 when: data >= 4
 priority: 330
 requires: [core]
 
 fragments:
-  - target: PROMPTS.md
-    source: fragments/prompts.md
+  - target: WORKFLOW.md
+    source: fragments/workflow.md
     order: 33

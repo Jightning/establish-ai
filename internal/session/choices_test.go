@@ -42,18 +42,10 @@ func read(t *testing.T, dir, name string) string {
 	return string(data)
 }
 
-// instructions reads the assembled instruction document from wherever the
-// selected assistants left it. With no assistant it stays at AGENTS.md; with
-// one, it is mirrored there and the original is dropped.
+// instructions reads the policy shared by Codex and Claude Code.
 func instructions(t *testing.T, dir string) string {
 	t.Helper()
-	for _, p := range []string{".claude/CLAUDE.md", "AGENTS.md"} {
-		if exists(dir, p) {
-			return read(t, dir, p)
-		}
-	}
-	t.Fatalf("no instruction document written in %s", dir)
-	return ""
+	return read(t, dir, "AGENTS.md")
 }
 
 func exists(dir, name string) bool {
@@ -78,13 +70,6 @@ func TestIdeaAndArchitectureAreIndependent(t *testing.T) {
 		t.Error("the architecture stub is still needed when only the idea exists")
 	}
 
-	prompts := read(t, mixed, "PROMPTS.md")
-	if strings.Contains(prompts, "Write the idea down") {
-		t.Error("should not ask for an idea that is already written")
-	}
-	if !strings.Contains(prompts, "Design the architecture") {
-		t.Error("should still ask for the architecture")
-	}
 }
 
 // The instruction file has to say which documents are real and which are stubs,
@@ -129,7 +114,7 @@ func TestContextFileStaysSmallAsSelectionGrows(t *testing.T) {
 	loaded := scaffold(t,
 		axis.Ratings{"frontend": 10, "backend": 10, "auth": 10, "data": 10, "infra": 10, "tooling": 10},
 		choice.Selections{
-			"workflow":    "superpowers",
+			"workflow":    "standard",
 			"docs_lookup": true,
 			"e2e_tests":   true,
 			"languages":   []string{"go", "typescript", "rust"},
@@ -152,12 +137,12 @@ func TestContextFileStaysSmallAsSelectionGrows(t *testing.T) {
 // setting, because 23 of the plugins the templates can enable are servers,
 // agents, or hooks with no file to copy at all.
 func TestSkillBearingPluginsAreCopied(t *testing.T) {
-	dir := scaffold(t, axis.Ratings{}, choice.Selections{"workflow": "superpowers"})
+	dir := scaffold(t, axis.Ratings{"tooling": 5}, nil)
 
-	if !exists(dir, ".claude/skills/brainstorming/SKILL.md") {
+	if !exists(dir, ".claude/skills/writing-rules/SKILL.md") {
 		t.Error("a plugin that ships skills should land as files in the project")
 	}
-	if strings.Contains(read(t, dir, ".claude/settings.json"), "superpowers@") {
+	if strings.Contains(read(t, dir, ".claude/settings.json"), "hookify@") {
 		t.Error("a copied plugin should not also be declared")
 	}
 }
@@ -228,7 +213,7 @@ func TestIdeaExistsIsDetectedFromTheTarget(t *testing.T) {
 func TestAutonomyAndTestingAreIndependent(t *testing.T) {
 	cautious := instructions(t, scaffold(t, axis.Ratings{}, choice.Selections{
 		"autonomy": "guided", "testing": "manual"}))
-	if !strings.Contains(cautious, "Propose before acting") {
+	if !strings.Contains(cautious, "approve the approach") {
 		t.Error("guided autonomy did not replace the Autonomy section")
 	}
 	if !strings.Contains(cautious, "Don't run tests") {
@@ -238,11 +223,103 @@ func TestAutonomyAndTestingAreIndependent(t *testing.T) {
 	// The combination the split exists for: decides freely, but runs nothing.
 	mixed := instructions(t, scaffold(t, axis.Ratings{}, choice.Selections{
 		"autonomy": "autonomous", "testing": "manual"}))
-	if !strings.Contains(mixed, "without checking in") {
-		t.Error("autonomous autonomy did not apply")
+	if !strings.Contains(mixed, "Make reversible implementation choices") || strings.Contains(mixed, "Delegate implementation choices") {
+		t.Error("old Autonomous profiles should now use the default approval behavior")
 	}
 	if !strings.Contains(mixed, "Don't run tests") {
 		t.Error("manual testing should still apply when autonomy is high")
+	}
+}
+
+func TestBalancedWorkflowPreservesOwnerDecisions(t *testing.T) {
+	out := instructions(t, scaffold(t, nil, choice.Selections{}))
+	for _, required := range []string{"public behavior", "Ask the owner to choose", "approved scope", "new authority", "what verified it"} {
+		if !strings.Contains(out, required) {
+			t.Errorf("default policy is missing %q", required)
+		}
+	}
+}
+
+func TestWorkflowPresetsInstallOnlyTheirSelectedSkills(t *testing.T) {
+	standard := scaffold(t, nil, choice.Selections{"assistants": []string{"agents-md", "claude"}})
+	codexSkill := read(t, standard, ".agents/skills/grill-me/SKILL.md")
+	if claudeSkill := read(t, standard, ".claude/skills/grill-me/SKILL.md"); claudeSkill != codexSkill {
+		t.Error("Codex and Claude should receive the same upstream skill")
+	}
+	if !strings.Contains(codexSkill, "Ask the questions one at a time.") {
+		t.Error("standard did not install the standalone upstream interview skill")
+	}
+	if !exists(standard, "licenses/mattpocock-skills.txt") ||
+		!strings.Contains(read(t, standard, "WORKFLOW.md"), "62f43a18177be6ec82da242e59ffbc490a4c22ea") {
+		t.Error("standard should identify the pinned skill and include its license")
+	}
+	if settings := read(t, standard, ".claude/settings.json"); strings.Contains(settings, "commit-commands") || strings.Contains(settings, "feature-dev") {
+		t.Error("the default workflow should not enable extra Claude plugins")
+	}
+	if exists(standard, "PROMPTS.md") {
+		t.Error("standard should not generate the old ordered kickoff prompts")
+	}
+	codex := scaffold(t, nil, choice.Selections{"assistants": []string{"agents-md"}})
+	if !exists(codex, ".agents/skills/grill-me/SKILL.md") || exists(codex, ".claude") {
+		t.Error("Codex-only standard should get the interview skill without Claude files")
+	}
+	minimal := scaffold(t, nil, choice.Selections{"workflow": "minimal"})
+	if exists(minimal, ".agents/skills/grill-me") || exists(minimal, ".claude/skills/grill-me") {
+		t.Error("minimal workflow should add no workflow skills")
+	}
+}
+
+func TestRetiredSuperpowersProfileUsesDesignInterview(t *testing.T) {
+	dir := scaffold(t, nil, choice.Selections{"workflow": "superpowers", "assistants": []string{"agents-md", "claude"}})
+	for _, root := range []string{".agents/skills", ".claude/skills"} {
+		if !exists(dir, filepath.Join(root, "grill-me/SKILL.md")) || exists(dir, filepath.Join(root, "using-superpowers")) {
+			t.Errorf("old Superpowers profile should install only the design interview in %s", root)
+		}
+	}
+}
+
+func TestWorkflowReferencesMatchProjectSelections(t *testing.T) {
+	plain := read(t, scaffold(t, axis.Ratings{}, nil), "WORKFLOW.md")
+	configured := read(t, scaffold(t, axis.Ratings{"frontend": 6, "backend": 4, "auth": 4, "data": 4, "infra": 5}, choice.Selections{
+		"assistants": []string{"agents-md"}}), "WORKFLOW.md")
+	for _, reference := range []string{"OpenAPI", "OWASP", "Evolutionary Database Design", "Operational Excellence", "Learn Responsive Design"} {
+		if strings.Contains(plain, reference) || !strings.Contains(configured, reference) {
+			t.Errorf("reference %q should appear only when selected", reference)
+		}
+	}
+}
+
+func TestWorkflowContextEstimateCountsEachSkillOnce(t *testing.T) {
+	context := func(workflow string, assistants ...string) int {
+		t.Helper()
+		s := newSession(t, t.TempDir())
+		s.SetRatings(axis.Ratings{})
+		s.SetChoices(choice.Selections{"workflow": workflow, "assistants": assistants})
+		p, err := s.Plan()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return p.ContextTokens
+	}
+	if lean, standard := context("minimal", "agents-md"), context("standard", "agents-md"); standard <= lean {
+		t.Errorf("standard should count interview skill metadata: minimal %d, standard %d", lean, standard)
+	}
+	for _, workflow := range []string{"standard"} {
+		if solo, paired := context(workflow, "agents-md"), context(workflow, "agents-md", "claude"); solo != paired {
+			t.Errorf("%s counted shared skill metadata more than once: Codex %d, both %d", workflow, solo, paired)
+		}
+	}
+}
+
+func TestDefaultWorkflowLeavesExtraReviewOptIn(t *testing.T) {
+	plain := scaffold(t, nil, nil)
+	const hookSkill = ".claude/skills/writing-rules/SKILL.md"
+	if strings.Contains(read(t, plain, ".claude/settings.json"), "code-review@") || exists(plain, hookSkill) {
+		t.Error("the default profile should leave the extra review plugin bundle off")
+	}
+	selected := scaffold(t, axis.Ratings{"tooling": 5}, nil)
+	if !strings.Contains(read(t, selected, ".claude/settings.json"), "code-review@") || !exists(selected, hookSkill) {
+		t.Error("the review setting should still enable the plugin bundle")
 	}
 }
 
@@ -353,14 +430,13 @@ func TestEveryEnabledPluginIsInTheManifest(t *testing.T) {
 	}
 }
 
-// The instruction document is written once and mirrored, so every assistant
-// gets the same bytes and the copies cannot drift.
+// Secondary adapters keep their native copies when used alongside the main hosts.
 func TestMirroredInstructionsAreIdentical(t *testing.T) {
 	dir := scaffold(t, axis.Ratings{}, choice.Selections{
 		"assistants": []string{"agents-md", "claude", "cursor", "gemini"}})
 
 	canonical := read(t, dir, "AGENTS.md")
-	for _, mirror := range []string{".claude/CLAUDE.md", ".cursor/rules/project.mdc", "GEMINI.md"} {
+	for _, mirror := range []string{".cursor/rules/project.mdc", "GEMINI.md"} {
 		if got := read(t, dir, mirror); got != canonical {
 			t.Errorf("%s differs from AGENTS.md", mirror)
 		}
@@ -404,26 +480,23 @@ func TestEveryAssistantValueProducesItsFile(t *testing.T) {
 	}
 }
 
-// AGENTS.md is the sensible default when no assistant is named, and is dropped
-// once every copy has a home. Writing both leaves two files saying the same
-// thing.
-func TestCanonicalIsKeptOnlyWhenWanted(t *testing.T) {
+func TestCodexAndClaudeShareCanonicalInstructions(t *testing.T) {
 	none := scaffold(t, axis.Ratings{}, choice.Selections{"assistants": []string{}})
 	if !exists(none, "AGENTS.md") {
 		t.Error("with no assistant selected the document should stay at AGENTS.md")
 	}
 
-	claude := scaffold(t, axis.Ratings{}, choice.Selections{"assistants": []string{"claude"}})
-	if exists(claude, "AGENTS.md") {
-		t.Error("Claude alone should not also leave an AGENTS.md behind")
-	}
-	if !exists(claude, ".claude/CLAUDE.md") {
-		t.Error("Claude should get its own copy")
-	}
-
-	both := scaffold(t, axis.Ratings{}, choice.Selections{
-		"assistants": []string{"claude", "agents-md"}})
-	if !exists(both, "AGENTS.md") || !exists(both, ".claude/CLAUDE.md") {
-		t.Error("asking for both should produce both")
+	for _, assistants := range [][]string{{"claude"}, {"claude", "agents-md"}, {"claude", "cursor"}} {
+		dir := scaffold(t, axis.Ratings{}, choice.Selections{"assistants": assistants})
+		entry := filepath.Join(dir, ".claude", "CLAUDE.md")
+		importLine := strings.TrimSpace(read(t, dir, ".claude/CLAUDE.md"))
+		if importLine != "@../AGENTS.md" {
+			t.Errorf("assistants %v: Claude entry point should import the shared policy, got %q", assistants, importLine)
+			continue
+		}
+		imported := filepath.Join(filepath.Dir(entry), strings.TrimPrefix(importLine, "@"))
+		if _, err := os.Stat(imported); err != nil {
+			t.Errorf("assistants %v: Claude policy import does not resolve: %v", assistants, err)
+		}
 	}
 }

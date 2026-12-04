@@ -87,10 +87,6 @@ func (s *previewScreen) View(width, height int) string {
 	}
 
 	var body strings.Builder
-	body.WriteString(titleStyle.Render("Modules"))
-	body.WriteByte('\n')
-	body.WriteString(planview.Modules(s.plan))
-	body.WriteString("\n\n")
 	body.WriteString(titleStyle.Render("Files"))
 	body.WriteByte('\n')
 	body.WriteString(planview.Files(s.plan, planStyler))

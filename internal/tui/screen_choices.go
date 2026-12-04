@@ -30,10 +30,8 @@ type choicesScreen struct {
 	contentWidth int
 
 	planErr error
-	modules string
 	summary string
 	cost    string
-	work    string
 }
 
 // pages are shown in this order. A group with no choices is skipped.
@@ -63,9 +61,9 @@ func (s *choicesScreen) Title() string {
 
 func (s *choicesScreen) Help() string {
 	if len(s.pages()) > 1 {
-		return "↑/↓ select · ←/→ move · enter change · tab page · esc back"
+		return "↑/↓ select · ←/→ move · enter change · tab page · ctrl+r review · esc back"
 	}
-	return "↑/↓ select · ←/→ move · enter change · esc back"
+	return "↑/↓ select · ←/→ move · enter change · ctrl+r review · esc back"
 }
 
 // pages returns only the groups that actually have choices.
@@ -204,13 +202,11 @@ func (s *choicesScreen) recompute() {
 	p, err := s.sess.Plan()
 	s.planErr = err
 	if err != nil {
-		s.modules, s.summary, s.cost, s.work = "", "", "", ""
+		s.summary, s.cost = "", ""
 		return
 	}
-	s.modules = planview.Modules(p)
 	s.summary = planview.Summary(p)
 	s.cost = planview.ContextCost(p)
-	s.work = planview.WorkProfile(p)
 }
 
 func (s *choicesScreen) Update(msg tea.Msg) (Screen, tea.Cmd) {
@@ -284,7 +280,7 @@ func (s *choicesScreen) onLastPage() bool {
 func (s *choicesScreen) actionLabels() []string {
 	pages := s.pages()
 
-	forward := "Continue"
+	forward := "Next: Project needs"
 	if !s.onLastPage() {
 		forward = "Next: " + pages[s.page+1].title
 	}
@@ -414,7 +410,7 @@ func (s *choicesScreen) View(width, height int) string {
 	if s.planErr != nil {
 		body.WriteString(errorStyle.Render("plan error: " + s.planErr.Error()))
 	} else {
-		body.WriteString(renderSummary(s.modules, s.summary, s.cost, s.work, s.contentWidth))
+		body.WriteString(renderSummary(s.summary, s.cost))
 	}
 
 	cell, _ := s.focused()

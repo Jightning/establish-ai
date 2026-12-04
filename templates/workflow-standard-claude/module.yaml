@@ -1,0 +1,10 @@
+id: workflow-standard-claude
+name: Standard workflow for Claude Code
+description: Makes the shared design interview skill discoverable in Claude Code.
+when: '(workflow == "standard") and "claude" in assistants'
+priority: 101
+requires: [workflow-standard]
+
+mirror:
+  - source: .agents/skills/grill-me/SKILL.md
+    target: .claude/skills/grill-me/SKILL.md

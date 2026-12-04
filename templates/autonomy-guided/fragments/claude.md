@@ -1,4 +1,2 @@
-- Propose before acting. Say what you intend to change and wait for me to agree.
-- One change at a time. Stop for review before starting the next.
-- Explain a fix before applying it across several files.
-- Don't add a dependency. Tell me which one and why.
+- Investigate first. Ask the owner to approve the approach and acceptance checks before substantial implementation.
+- Handle routine follow-through inside that agreement, including fixing and rerunning local checks.

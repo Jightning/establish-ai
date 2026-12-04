@@ -44,7 +44,7 @@ func TestScaffoldWithDefaultRatings(t *testing.T) {
 	}
 
 	// The core module is unconditional, so these exist for any ratings.
-	for _, rel := range []string{".claude/CLAUDE.md", "PROMPTS.md", ".gitignore", ".claude/settings.json", "docs/idea.md", ".establish-ai.yaml"} {
+	for _, rel := range []string{"AGENTS.md", ".claude/CLAUDE.md", "WORKFLOW.md", ".gitignore", ".claude/settings.json", "docs/idea.md", ".establish-ai.yaml"} {
 		if _, err := os.Stat(filepath.Join(target, rel)); err != nil {
 			t.Errorf("expected %s to be written: %v", rel, err)
 		}

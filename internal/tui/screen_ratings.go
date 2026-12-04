@@ -28,10 +28,8 @@ type ratingsScreen struct {
 	action int
 
 	planErr error
-	modules string
 	summary string
 	cost    string
-	work    string
 }
 
 func newRatingsScreen(sess *session.Session) *ratingsScreen {
@@ -40,10 +38,10 @@ func newRatingsScreen(sess *session.Session) *ratingsScreen {
 	return s
 }
 
-func (s *ratingsScreen) Title() string { return "Ratings" }
+func (s *ratingsScreen) Title() string { return "Project needs" }
 
 func (s *ratingsScreen) Help() string {
-	return "↑/↓ select · ←/→ or enter change · esc back"
+	return "↑/↓ select · ←/→ or enter change · ctrl+r review · esc back"
 }
 
 // actionLabels are the buttons on the bottom row.
@@ -79,13 +77,11 @@ func (s *ratingsScreen) recompute() {
 	p, err := s.sess.Plan()
 	s.planErr = err
 	if err != nil {
-		s.modules, s.summary, s.cost, s.work = "", "", "", ""
+		s.summary, s.cost = "", ""
 		return
 	}
-	s.modules = planview.Modules(p)
 	s.summary = planview.Summary(p)
 	s.cost = planview.ContextCost(p)
-	s.work = planview.WorkProfile(p)
 }
 
 func (s *ratingsScreen) Update(msg tea.Msg) (Screen, tea.Cmd) {
@@ -220,7 +216,7 @@ func (s *ratingsScreen) View(width, height int) string {
 	if s.planErr != nil {
 		rows.WriteString(errorStyle.Render("plan error: " + s.planErr.Error()))
 	} else {
-		rows.WriteString(renderSummary(s.modules, s.summary, s.cost, s.work, width-panelWidth(width)-3))
+		rows.WriteString(renderSummary(s.summary, s.cost))
 	}
 
 	return sizedBox(splitColumns(rows.String(), renderPanel(s.panel(), panelWidth(width)), width, height), width, height)

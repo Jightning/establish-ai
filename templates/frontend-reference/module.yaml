@@ -1,0 +1,11 @@
+id: frontend-reference
+name: Frontend design reference
+description: Adds upstream responsive design guidance to the workflow guide.
+when: frontend >= 6
+priority: 290
+requires: [core]
+
+fragments:
+  - target: WORKFLOW.md
+    source: workflow.md
+    order: 30

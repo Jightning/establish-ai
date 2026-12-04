@@ -1,11 +1,37 @@
 version: 1
 choices:
+  - id: assistants
+    label: Assistants
+    help: >-
+      Which coding assistants this project is set up for. Codex reads AGENTS.md, and Claude Code
+      imports that file. The other adapters receive their own copy. Claude plugins and permission
+      settings apply when Claude Code is selected.
+    type: multi
+    default: [claude]
+    values:
+      - id: agents-md
+        label: Codex
+        help: Adds AGENTS.md for Codex and other assistants that read it.
+      - id: claude
+        label: Claude Code
+        help: Writes .claude/CLAUDE.md to import AGENTS.md and unlocks Claude plugins and permission settings.
+      - id: cursor
+        label: Cursor
+        help: Mirrors to .cursor/rules/project.mdc.
+      - id: copilot
+        label: GitHub Copilot
+        help: Mirrors to .github/copilot-instructions.md.
+      - id: gemini
+        label: Gemini CLI
+        help: Mirrors to GEMINI.md.
+      - id: windsurf
+        label: Windsurf
+        help: Mirrors to .windsurf/rules/project.md.
+
   - id: idea_exists
     label: Idea written
     help: >-
-      Turn this on when docs/idea.md already says what this project is for. The prompts then start
-      by reading it instead of asking you to write it, and no stub is seeded. Detected
-      automatically when the file is present and not empty.
+      Uses your existing docs/idea.md and skips creating a stub. Set automatically when that file contains text.
     type: bool
     default: false
     detect:
@@ -24,68 +50,31 @@ choices:
         - docs/architecture.md
 
   - id: workflow
-    label: Workflow
-    help: How much process guidance to install. Each option costs context on every request.
+    label: Design interview
+    help: Install the published grill-me skill for when you want to explore a design with the assistant.
     type: enum
     default: standard
     values:
       - id: minimal
-        label: Minimal
-        help: No process plugins. The smallest possible context footprint, and one prompt reminding the assistant to agree an approach before writing code.
+        label: Off
+        help: Use the shared policy and the assistant's own planning and review tools.
       - id: standard
-        label: Standard
-        help: Feature development and git commit workflows. A middle ground that adds structure without a large framework.
-      - id: superpowers
-        label: Superpowers
-        help: Full discipline, brainstorming through TDD to verification. The most capable option and the most expensive, around 1,200 tokens of context on every request.
-
-  - id: assistants
-    label: Assistants
-    help: >-
-      Which coding assistants this project is set up for. They read the same instructions from
-      different filenames, so the document is written once and mirrored to each location.
-      AGENTS.md is always written and is what Codex and other AGENTS.md-aware tools read, so
-      those need nothing selected here. Plugins, skills, and permissions are a Claude Code
-      mechanism and only apply when Claude is selected.
-    type: multi
-    default: [claude]
-    values:
-      - id: agents-md
-        label: AGENTS.md
-        help: Keeps the document at AGENTS.md, which Codex and other AGENTS.md-aware tools read. Written on its own when no assistant is picked.
-      - id: claude
-        label: Claude Code
-        help: Writes .claude/CLAUDE.md, and unlocks plugins, skills, and permission settings.
-      - id: cursor
-        label: Cursor
-        help: Mirrors to .cursor/rules/project.mdc.
-      - id: copilot
-        label: GitHub Copilot
-        help: Mirrors to .github/copilot-instructions.md.
-      - id: gemini
-        label: Gemini CLI
-        help: Mirrors to GEMINI.md.
-      - id: windsurf
-        label: Windsurf
-        help: Mirrors to .windsurf/rules/project.md.
+        label: On
+        help: Adds a published interview skill to help you decide consequential design questions.
 
   - id: autonomy
-    label: Autonomy
+    label: Approval
     help: >-
-      How much the assistant decides on its own before checking with you. This changes how far it
-      goes between check-ins, not how carefully it works.
+      Choose when the assistant asks for an explicit decision.
     type: enum
     default: balanced
     values:
       - id: guided
-        label: Guided
-        help: Proposes before acting and stops after each change. Slowest, and the least likely to go somewhere you did not intend.
+        label: Approve plans
+        help: Asks you to approve the approach and checks before substantial implementation.
       - id: balanced
-        label: Balanced
-        help: Makes the change, then reports. Asks before adding a dependency or touching more than a few files.
-      - id: autonomous
-        label: Autonomous
-        help: Carries work to a finished state without checking in on routine decisions, and uses subagents for independent work.
+        label: As needed
+        help: Handles routine choices and asks about changes to behavior, compatibility, or material risk.
 
   - id: testing
     label: Testing
@@ -101,10 +90,10 @@ choices:
         help: Runs nothing. Tells you the command and the expected result, so nothing executes that you did not start.
       - id: changed
         label: Changed only
-        help: Runs the tests covering what it changed, and says what it did not verify. Avoids long full-suite runs.
+        help: Runs relevant checks and adds integration checks for high-risk changes.
       - id: full
         label: Full
-        help: Runs tests, builds, and linters as needed and iterates until they pass. The most thorough and the most machine time.
+        help: Runs relevant checks first, then the affected components' broader test, build, and lint checks.
 
   - id: docs_lookup
     label: Doc lookup

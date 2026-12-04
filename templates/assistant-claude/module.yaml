@@ -1,10 +1,13 @@
 id: assistant-claude
 name: Claude Code
-description: Mirrors the instruction document to where Claude Code reads it.
+description: Imports the shared AGENTS.md policy into Claude Code.
 when: '"claude" in assistants'
 priority: 50
 requires: [core]
 
-mirror:
-  - source: AGENTS.md
+copy:
+  - source: CLAUDE.md
     target: .claude/CLAUDE.md
+
+keep:
+  - AGENTS.md

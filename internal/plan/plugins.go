@@ -26,7 +26,7 @@ type Plugins struct {
 
 // expandPlugins turns one module's enabled plugins into copy actions for
 // vendored skills and a settings contribution for everything else.
-func expandPlugins(m module.Module, p Plugins) ([]Action, map[string]any, int, error) {
+func expandPlugins(m module.Module, p Plugins, counted map[string]bool) ([]Action, map[string]any, int, error) {
 	var actions []Action
 	declared := map[string]any{}
 	tokens := 0
@@ -38,15 +38,25 @@ func expandPlugins(m module.Module, p Plugins) ([]Action, map[string]any, int, e
 		if !known {
 			return nil, nil, 0, fmt.Errorf("module %s enables unknown plugin %q; run `make vendor-skills` to record it", m.ID, name)
 		}
-		tokens += info.ContextTokens
+		if !counted[name] {
+			tokens += info.ContextTokens
+			counted[name] = true
+		}
 
 		if info.Vendorable() {
-			copied, err := vendoredActions(m.ID, name, info, p.Root)
+			target := m.SkillsTarget
+			if target == "" {
+				target = SkillsTarget
+			}
+			copied, err := vendoredActions(m.ID, name, target, info, p.Root)
 			if err != nil {
 				return nil, nil, 0, err
 			}
 			actions = append(actions, copied...)
 			continue
+		}
+		if m.SkillsTarget != "" {
+			return nil, nil, 0, fmt.Errorf("module %s: plugin %q needs vendored skills to use skills_target", m.ID, name)
 		}
 
 		declared[pluginKey(name, info.Marketplace)] = true
@@ -72,7 +82,7 @@ func expandPlugins(m module.Module, p Plugins) ([]Action, map[string]any, int, e
 }
 
 // vendoredActions copies one plugin's skill tree into the project.
-func vendoredActions(moduleID, name string, info skills.Plugin, root fs.FS) ([]Action, error) {
+func vendoredActions(moduleID, name, target string, info skills.Plugin, root fs.FS) ([]Action, error) {
 	if root == nil {
 		return nil, fmt.Errorf("module %s enables %q as a vendored skill, but no skills tree is available", moduleID, name)
 	}
@@ -94,10 +104,11 @@ func vendoredActions(moduleID, name string, info skills.Plugin, root fs.FS) ([]A
 			return err
 		}
 		actions = append(actions, Action{
-			Path:   path.Join(SkillsTarget, rel),
-			Kind:   KindCopy,
-			Source: LiteralSource{FS: root, Path: p, Origin: moduleID},
-			Owners: []string{moduleID},
+			Path:         path.Join(target, rel),
+			Kind:         KindCopy,
+			Source:       LiteralSource{FS: root, Path: p, Origin: moduleID},
+			SkillPayload: true,
+			Owners:       []string{moduleID},
 		})
 		return nil
 	})

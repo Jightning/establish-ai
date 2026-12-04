@@ -1,11 +1,18 @@
 id: workflow-standard
 name: Standard workflow
-description: Feature development and commit workflows, without a large process framework.
-when: '(workflow == "standard") and "claude" in assistants'
+description: Adds the upstream design interview skill for consequential design choices.
+when: 'workflow == "standard"'
 priority: 100
 effort: typical
 requires: [core]
 
-enables:
-  - feature-dev
-  - commit-commands
+copy:
+  - source: upstream/grill-me.md
+    target: .agents/skills/grill-me/SKILL.md
+  - source: upstream/LICENSE
+    target: licenses/mattpocock-skills.txt
+
+fragments:
+  - target: WORKFLOW.md
+    source: workflow.md
+    order: 10
