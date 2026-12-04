@@ -10,7 +10,7 @@ copy:
   - source: upstream/grill-me.md
     target: .agents/skills/grill-me/SKILL.md
   - source: upstream/LICENSE
-    target: licenses/mattpocock-skills.txt
+    target: .agents/skills/grill-me/LICENSE
 
 fragments:
   - target: WORKFLOW.md

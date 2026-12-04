@@ -249,9 +249,20 @@ func TestWorkflowPresetsInstallOnlyTheirSelectedSkills(t *testing.T) {
 	if !strings.Contains(codexSkill, "Ask the questions one at a time.") {
 		t.Error("standard did not install the standalone upstream interview skill")
 	}
-	if !exists(standard, "licenses/mattpocock-skills.txt") ||
-		!strings.Contains(read(t, standard, "WORKFLOW.md"), "62f43a18177be6ec82da242e59ffbc490a4c22ea") {
-		t.Error("standard should identify the pinned skill and include its license")
+	const skillLicense = ".agents/skills/grill-me/LICENSE"
+	if exists(standard, "licenses/mattpocock-skills.txt") {
+		t.Error("the MIT notice should live in the skill directory")
+	}
+	guide := read(t, standard, "WORKFLOW.md")
+	if !strings.Contains(guide, "62f43a18177be6ec82da242e59ffbc490a4c22ea") || !strings.Contains(guide, skillLicense) {
+		t.Error("the guide should identify the pinned skill and link to its local license")
+	}
+	notice := read(t, standard, skillLicense)
+	if !strings.Contains(notice, "MIT License") || !strings.Contains(notice, "Copyright (c) 2026 Matt Pocock") {
+		t.Error("the skill should carry its upstream MIT notice")
+	}
+	if read(t, standard, ".claude/skills/grill-me/LICENSE") != notice {
+		t.Error("Claude Code should receive the same license alongside its copy of the skill")
 	}
 	if settings := read(t, standard, ".claude/settings.json"); strings.Contains(settings, "commit-commands") || strings.Contains(settings, "feature-dev") {
 		t.Error("the default workflow should not enable extra Claude plugins")
@@ -260,7 +271,7 @@ func TestWorkflowPresetsInstallOnlyTheirSelectedSkills(t *testing.T) {
 		t.Error("standard should not generate the old ordered kickoff prompts")
 	}
 	codex := scaffold(t, nil, choice.Selections{"assistants": []string{"agents-md"}})
-	if !exists(codex, ".agents/skills/grill-me/SKILL.md") || exists(codex, ".claude") {
+	if !exists(codex, ".agents/skills/grill-me/SKILL.md") || !exists(codex, skillLicense) || exists(codex, ".claude") {
 		t.Error("Codex-only standard should get the interview skill without Claude files")
 	}
 	minimal := scaffold(t, nil, choice.Selections{"workflow": "minimal"})

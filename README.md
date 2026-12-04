@@ -32,7 +32,6 @@ AGENTS.md
 .claude/settings.json
 .claude/skills/
 docs/   
-licenses/
 .establish-ai.yaml
 ```
 
@@ -40,8 +39,9 @@ Open the generated project in your assistant and describe the task. `WORKFLOW.md
 explains the selected preset and links to its upstream material.
 
 The **Design interview** setting controls Matt Pocock's published `grill-me`
-skill. **Approval** lets you choose between decisions as needed and approving
-substantial plans up front. Verification is a separate setting.
+skill. Its MIT notice lives beside each installed copy. **Approval** lets you
+choose between decisions as needed and approving substantial plans up front.
+Verification is a separate setting.
 
 Preview updates with `establish-ai --dry-run --replay .`. Saved Superpowers
 profiles now use the design interview, and Autonomous profiles use approval as

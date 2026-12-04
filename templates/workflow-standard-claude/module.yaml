@@ -8,3 +8,5 @@ requires: [workflow-standard]
 mirror:
   - source: .agents/skills/grill-me/SKILL.md
     target: .claude/skills/grill-me/SKILL.md
+  - source: .agents/skills/grill-me/LICENSE
+    target: .claude/skills/grill-me/LICENSE
