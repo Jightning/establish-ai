@@ -7,9 +7,55 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	establish "github.com/jightning/establish-ai"
+	"github.com/jightning/establish-ai/internal/axis"
+	"github.com/jightning/establish-ai/internal/choice"
 	"github.com/jightning/establish-ai/internal/registry"
 	"github.com/jightning/establish-ai/internal/session"
 )
+
+func TestWizardShowsOnlyOptionsThatApplyToSelectedAssistants(t *testing.T) {
+	s := demoSession(t)
+	s.SetRatings(axis.Ratings{"frontend": 9, "auth": 6, "tooling": 5})
+	s.SetChoices(choice.Selections{"assistants": []string{"agents-md"}, "docs_lookup": true})
+	for _, shot := range Screenshots(s, 96, 30) {
+		if shot.Title == "Choices · Stack" || shot.Title == "Choices · Platform" {
+			t.Errorf("irrelevant choices page %q is visible", shot.Title)
+		}
+		for _, label := range []string{"Art-directed", "Hardened", "Review plugins", "Doc lookup", "Document generation", "Browser tests"} {
+			if strings.Contains(shot.Body, label) {
+				t.Errorf("%s shows Claude-only option %q", shot.Title, label)
+			}
+		}
+	}
+	ratings := newRatingsScreen(s)
+	if body := ratings.View(96, 30); !strings.Contains(body, "Designed") || !strings.Contains(body, "Required") || !strings.Contains(body, "Operations") {
+		t.Errorf("missing shared project choices:\n%s", body)
+	}
+	if help := ratings.panel()[3].text; !strings.Contains(help, "responsive design") || strings.Contains(help, "Claude") {
+		t.Errorf("shared design choice help = %q", help)
+	}
+	ratings.Update(tea.KeyMsg{Type: tea.KeyRight})
+	if s.Ratings["frontend"] != 9 {
+		t.Error("pressing right at the last visible level should preserve a hidden selection")
+	}
+	ratings.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	if s.Ratings["frontend"] != 0 {
+		t.Error("cycling from the top visible level should wrap to Functional")
+	}
+	s.Choose("assistants", []string{"agents-md", "claude"})
+	var all strings.Builder
+	for _, shot := range Screenshots(s, 96, 30) {
+		all.WriteString(shot.Body)
+	}
+	for _, label := range []string{"Art-directed", "Hardened", "Review plugins", "Doc lookup", "Languages", "Hosting"} {
+		if !strings.Contains(all.String(), label) {
+			t.Errorf("missing %q after adding Claude Code", label)
+		}
+	}
+	if s.Ratings["auth"] != 6 || s.Choices["docs_lookup"] != true {
+		t.Error("hiding controls should preserve earlier selections")
+	}
+}
 
 func TestReviewShortcutKeepsAssistantChoiceAndSkipsOptionalPages(t *testing.T) {
 	s := demoSession(t)
@@ -26,6 +72,9 @@ func TestReviewShortcutKeepsAssistantChoiceAndSkipsOptionalPages(t *testing.T) {
 	m.Update(tea.KeyMsg{Type: tea.KeyEnter}) // Add Codex.
 	m.Update(tea.KeyMsg{Type: tea.KeyRight})
 	m.Update(tea.KeyMsg{Type: tea.KeyEnter}) // Deselect Claude Code.
+	if body := m.View(); strings.Contains(body, "Doc lookup") || strings.Contains(body, "Next: Stack") {
+		t.Errorf("assistant changes should immediately hide unavailable controls:\n%s", body)
+	}
 	m.Update(tea.KeyMsg{Type: tea.KeyCtrlR})
 	preview, ok := m.current().screen.(*previewScreen)
 	if !ok {

@@ -97,6 +97,11 @@ func (s *Session) env() env {
 	return env{ratings: s.Ratings, selection: s.Choices}
 }
 
+func (s *Session) WizardOptions() ([]axis.Axis, []choice.Choice) {
+	e := s.env()
+	return s.Registry.OptionsForAssistants(func(id string) bool { return e.Has("assistants", id) })
+}
+
 // Set adjusts one axis, clamping to the valid range.
 func (s *Session) Set(axisID string, value int) {
 	s.Ratings[axisID] = axis.Clamp(value)
@@ -171,33 +176,6 @@ func (s *Session) writeProfile(p *plan.Plan) (bool, error) {
 // user to choose between two positions that select the same modules.
 func (s *Session) Levels(axisID string) []int {
 	return registry.Levels(s.Registry, axisID)
-}
-
-// StepAxis moves an axis to the next or previous distinguishable level.
-func (s *Session) StepAxis(axisID string, delta int) {
-	levels := s.Levels(axisID)
-	if len(levels) == 0 {
-		return
-	}
-
-	current := 0
-	for i, v := range levels {
-		if s.Ratings[axisID] >= v {
-			current = i
-		}
-	}
-	s.Set(axisID, levels[clamp(current+delta, 0, len(levels)-1)])
-}
-
-func clamp(v, lo, hi int) int {
-	switch {
-	case v < lo:
-		return lo
-	case v > hi:
-		return hi
-	default:
-		return v
-	}
 }
 
 // snap moves every rating onto a level the templates can actually distinguish.

@@ -3,9 +3,7 @@ choices:
   - id: assistants
     label: Assistants
     help: >-
-      Which coding assistants this project is set up for. Codex reads AGENTS.md, and Claude Code
-      imports that file. The other adapters receive their own copy. Claude plugins and permission
-      settings apply when Claude Code is selected.
+      Choose the assistants you use. The remaining choices reflect what those assistants can use.
     type: multi
     default: [claude]
     values:

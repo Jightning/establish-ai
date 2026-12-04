@@ -28,6 +28,7 @@ type choicesScreen struct {
 	// contentWidth is remembered from the last render so navigation and drawing
 	// agree on how many checkboxes share a line.
 	contentWidth int
+	choices      []choice.Choice
 
 	planErr error
 	summary string
@@ -79,7 +80,7 @@ func (s *choicesScreen) pages() []struct {
 		title string
 	}
 	for _, p := range choicePages {
-		for _, c := range s.sess.Registry.Choices {
+		for _, c := range s.choices {
 			if c.Page() == p.group {
 				out = append(out, p)
 				break
@@ -139,7 +140,7 @@ func (s *choicesScreen) grid(width int) [][]choiceRow {
 	group := pages[s.page].group
 
 	var rows [][]choiceRow
-	for _, c := range s.sess.Registry.Choices {
+	for _, c := range s.choices {
 		if c.Page() != group {
 			continue
 		}
@@ -199,6 +200,7 @@ func (s *choicesScreen) focused() (choiceRow, bool) {
 }
 
 func (s *choicesScreen) recompute() {
+	_, s.choices = s.sess.WizardOptions()
 	p, err := s.sess.Plan()
 	s.planErr = err
 	if err != nil {
@@ -496,7 +498,7 @@ func (s *choicesScreen) panel(cell choiceRow) []panelBlock {
 	if cell.isNext {
 		labels := s.actionLabels()
 		if cell.isBack {
-			where := "Return to the ratings. Nothing you have set here is lost."
+			where := "Return to the project name and directory."
 			if s.page > 0 {
 				where = "Go back a page. Nothing you have set here is lost."
 			}

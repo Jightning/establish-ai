@@ -16,7 +16,10 @@ import (
 // behave alike, giving two levels: 0 and 6. Adding `frontend >= 9` later makes
 // it three, with no edit to axes.yaml.
 func Levels(reg *Registry, axisID string) []int {
-	uses := numericUses(reg, axisID)
+	return levelsForUses(numericUses(reg, axisID))
+}
+
+func levelsForUses(uses []expr.Use) []int {
 	if len(uses) == 0 {
 		return nil
 	}

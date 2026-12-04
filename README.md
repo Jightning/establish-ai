@@ -19,6 +19,8 @@ establish-ai --doctor . # compares machine-wide and project specific overlap
 Confirm the project name and pick your assistant first. Press **Ctrl+R** to
 review the files with your current settings, or continue through the optional
 pages to customize the project. Press Enter in the preview to generate.
+The wizard hides settings and pages that have no effect for the selected
+assistants. Shared project guidance stays available.
 
 Depending on the selection, the generator adds these files and directories:
 

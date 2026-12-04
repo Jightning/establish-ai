@@ -213,10 +213,11 @@ worse than a short one. `session-report` shows where a session's tokens actually
 went, which is the feedback loop this whole tool is built around. `hookify`
 turns a correction you keep repeating into a hook that enforces it.
 
-### `security` (when `auth` is Hardened, or `infra` is Automated)
+### `security` (when `auth` is Hardened, or `infra` is Operations)
 
-Enables `claude-security` (vendored, ~309 tokens) and `security-guidance` (a
-hook, free until it fires).
+When Claude Code is selected, this enables `claude-security` (vendored, ~309
+tokens) and `security-guidance` (a hook). Operations adds the shared reference
+for every assistant, and Hardened appears only when the security tools apply.
 
 **Why it is tied to those two axes.** Code that handles sign-in or ships to real
 infrastructure is where a vulnerability actually costs something. A local
@@ -226,14 +227,13 @@ scratch project does not need a scanner running over it.
 
 ## Frontend
 
-The `frontend` axis has three levels because there are genuinely three answers,
-and the middle one is not a compromise.
-
-| level | enables | context cost |
+| Level | Shared output | Extra with Claude Code |
 |---|---|---|
-| Functional | nothing | none |
-| Designed | `frontend-design` and `playground` (vendored) | ~145 tokens |
-| Art-directed | also `ui-ux-pro-max` (declared) | ~746 tokens |
+| Functional | No extra design guidance | None |
+| Designed | Responsive design reference | `frontend-design` and `playground` (vendored, ~145 tokens) |
+| Art-directed | Responsive design reference | Also `ui-ux-pro-max` (declared, ~746 tokens for the combined selection) |
+
+Art-directed appears when Claude Code is selected.
 
 `playground` builds self-contained interactive HTML explorers, which is the
 fastest way to try an interaction before committing to building it properly.
@@ -252,6 +252,9 @@ enabling it declares that marketplace alongside it.
 ---
 
 ## Optional tooling
+
+The wizard shows these integrations when Claude Code is selected. Stack and
+Platform pages appear when at least one of their integrations applies.
 
 ### Doc lookup (`docs_lookup`)
 
@@ -367,7 +370,7 @@ Selected axes add links to upstream material in `WORKFLOW.md` for use when relev
 | `backend` | Substantial | OpenAPI Specification |
 | `auth` | Required | OWASP authentication and authorization cheat sheets |
 | `data` | Modeled | Evolutionary Database Design |
-| `infra` | Automated | Operational Excellence |
+| `infra` | Operations | Operational Excellence |
 | `frontend` | Designed | Learn Responsive Design |
 
 ### Which documents already exist (`idea_exists`, `architecture_exists`)

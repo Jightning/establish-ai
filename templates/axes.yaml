@@ -2,21 +2,19 @@ version: 1
 axes:
   - id: frontend
     label: Frontend polish
-    help: How much the interface itself is part of the product.
+    help: Choose what guidance to add for designing the interface.
     default: 0
     levels:
       - at: 0
         label: Functional
-        help: No design guidance. Screens are built to work, not to look considered.
+        help: No extra design guidance is added.
       - at: 6
         label: Designed
-        help: Adds a visual design reference and frontend tooling for Claude Code.
+        help: Adds a responsive design reference to the project guide.
       - at: 9
         label: Art-directed
         help: >-
-          Also adds a deep design library: palettes, font pairings, and per-stack component
-          guidance. The most capable option and the most expensive, around 750 tokens of context
-          on every request.
+          Adds a design library for color palettes, font pairings, and component patterns.
 
   - id: backend
     label: Backend depth
@@ -43,7 +41,7 @@ axes:
         help: Adds OWASP authentication and authorization references to WORKFLOW.md.
       - at: 6
         label: Hardened
-        help: Everything in Required, plus vulnerability scanning and security warnings on generated code.
+        help: Adds security review and warnings for generated code, alongside the sign-in references.
 
   - id: data
     label: Data and persistence
@@ -59,19 +57,19 @@ axes:
 
   - id: infra
     label: Infrastructure
-    help: How deployment and CI are handled.
+    help: Choose whether to add guidance on deployment and operations.
     default: 0
     levels:
       - at: 0
-        label: Manual
-        help: For a project you deploy by hand.
+        label: Basic
+        help: No extra operations guidance is added.
       - at: 5
-        label: Automated
-        help: Adds an operations reference and security plugins for Claude Code.
+        label: Operations
+        help: Adds a deployment and operations reference to the project guide.
 
   - id: tooling
     label: Developer tooling
-    help: How much review and cleanup runs automatically.
+    help: Choose whether to add dedicated code review tools.
     default: 0
     levels:
       - at: 0
@@ -79,4 +77,4 @@ axes:
         help: Use the assistant's built-in review tools.
       - at: 5
         label: Review plugins
-        help: Adds Claude Code plugins for code review, simplification, and PR review.
+        help: Adds tools for code review, simplification, and pull request review.
